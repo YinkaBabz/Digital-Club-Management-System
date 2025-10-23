@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="text-gray-600 body-font">
+    <div class="container px-5 py-24 mx-auto">
+        <!-- Header Section -->
+        <div class="border-b border-gray-200 py-6 mb-8 w-full">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center">
+                <div class="mb-4 lg:mb-0">
+                    <h1 class="text-gray-800 text-4xl font-bold mb-2">Membership Authority Review</h1>
+                    <p class="text-gray-600 text-lg">Supreme Admin Authority - Student Membership Request</p>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="{% url 'leads:membership_request_list' %}" 
+                       class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m0 7h18"></path>
+                        </svg>
+                        Back to Queue
+                    </a>
+                    <a href="{% url 'leads:admin_dashboard' %}" 
+                       class="inline-flex items-center px-4 py-2 border border-indigo-300 text-sm font-medium rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition-colors">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                        Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Membership Request Information Card -->
+        <div class="bg-white rounded-xl shadow-lg p-8 border border-gray-100 mb-8">
+            <div class="flex items-start space-x-6">
+                <!-- Student Avatar -->
+                <div class="flex-shrink-0">
+                    <div class="w-24 h-24 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-xl flex items-center justify-center border-4 border-gray-200">
+                        <span class="text-indigo-600 font-bold text-2xl">
+                            {{ request.user.first_name|first|default:request.user.username|first }}{{ request.user.last_name|first }}
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Request Details -->
+                <div class="flex-1">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-3xl font-bold text-gray-900">{{ request.user.get_full_name|default:request.user.username }}</h2>
+                        <span class="px-4 py-2 text-sm rounded-full 
+                            {% if request.status == 'pending' %}bg-yellow-100 text-yellow-800
+                            {% elif request.status == 'approved' %}bg-green-100 text-green-800
+                            {% elif request.status == 'rejected' %}bg-red-100 text-red-800
+                            {% else %}bg-blue-100 text-blue-800{% endif %}">
+                            {{ request.status|title }}
+                        </span>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <h3 class="text-sm font-medium text-gray-500 mb-2">Student Information</h3>
+                            <div class="space-y-2 text-sm">
+                                <p><span class="font-medium">Email:</span> {{ request.user.email }}</p>
+                                <p><span class="font-medium">Username:</span> {{ request.user.username }}</p>
+                                <p><span class="font-medium">Joined Platform:</span> {{ request.user.date_joined|date:"F d, Y" }}</p>
+                                <p><span class="font-medium">User Type:</span> 
+                                    <span class="px-2 py-1 text-xs rounded
+                                      {% if request.user.is_activity_center_staff %}bg-red-100 text-red-800
+                                      {% elif request.user.is_club_leader %}bg-green-100 text-green-800
+                                      {% else %}bg-blue-100 text-blue-800{% endif %}">
+                                      {% if request.user.is_activity_center_staff %}Activity Center Staff
+                                      {% elif request.user.is_club_leader %}Club Leader
+                                      {% else %}Student{% endif %}
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-sm font-medium text-gray-500 mb-2">Request Details</h3>
+                            <div class="space-y-2 text-sm">
+                                <p><span class="font-medium">Requested Club:</span> {{ request.club.name }}</p>
+                                <p><span class="font-medium">Request Date:</span> {{ request.request_date|date:"F d, Y g:i A" }}</p>
+                                <p><span class="font-medium">Time Since Request:</span> {{ request.request_date|timesince }} ago</p>
+                                <p><span class="font-medium">Request ID:</span> #{{ request.id }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Club Information -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <h3 class="text-sm font-medium text-gray-500 mb-2">Target Club Information</h3>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex items-center">
+                                    {% if request.club.logo %}
+                                        <img src="{{ request.club.logo.url }}" alt="{{ request.club.name }}" class="w-8 h-8 rounded-full object-cover mr-3">
+                                    {% else %}
+                                        <div class="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center mr-3">
+                                            <span class="text-indigo-600 font-bold text-xs">{{ request.club.name|first }}</span>
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <p class="font-medium">{{ request.club.name }}</p>
+                                        <p class="text-gray-500">{{ request.club.status|title }} Club</p>
+                                    </div>
+                                </div>
+                                <p><span class="font-medium">Current Members:</span> {{ request.club.member_count }}</p>
+                                <p><span class="font-medium">Total Events:</span> {{ request.club.event_count }}</p>
+                                <p><span class="font-medium">Contact:</span> {{ request.club.contact_email }}</p>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-sm font-medium text-gray-500 mb-2">Club Leadership</h3>
+                            <div class="space-y-2 text-sm">
+                                {% if request.club.leader %}
+                                    <p><span class="font-medium">Club Leader:</span> {{ request.club.leader.user.get_full_name|default:request.club.leader.user.username }}</p>
+                                    <p><span class="font-medium">Leader Email:</span> {{ request.club.leader.user.email }}</p>
+                                {% else %}
+                                    <p class="text-gray-500 italic">No assigned leader</p>
+                                {% endif %}
+                                <p><span class="font-medium">Created by:</span> {{ request.club.created_by.get_full_name|default:request.club.created_by.username }}</p>
+                                <p><span class="font-medium">Club Created:</span> {{ request.club.created_date|date:"M d, Y" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Student Message -->
+                    {% if request.message %}
+                    <div class="mb-6">
+                        <h3 class="text-sm font-medium text-gray-500 mb-2">Student Application Message</h3>
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <p class="text-gray-900 leading-relaxed">{{ request.message }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Club Description -->
+                    <div class="mb-6">
+                        <h3 class="text-sm font-medium text-gray-500 mb-2">Club Description</h3>
+                        <p class="text-gray-700 leading-relaxed">{{ request.club.description }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Authority Decision Section -->
+        {% if request.status == 'pending' %}
+        <div class="bg-white rounded-xl shadow-lg p-8 border border-gray-100">
+            <h3 class="text-xl font-bold text-gray-900 mb-6">Supreme Admin Authority Decision</h3>
+            
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+                
+                <!-- Decision Selection -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-3">Membership Authority Decision</label>
+                    <div class="space-y-3">
+                        <label class="flex items-center">
+                            <input type="radio" name="action" value="approve" class="h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300">
+                            <span class="ml-3 text-sm font-medium text-green-700">✓ Approve Membership Request</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="action" value="in_progress" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                            <span class="ml-3 text-sm font-medium text-blue-700">🔄 Mark as In Progress</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="action" value="reject" class="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300">
+                            <span class="ml-3 text-sm font-medium text-red-700">✗ Reject Membership Request</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Rejection Reason (shown only when reject is selected) -->
+                <div id="rejectionReasonDiv" class="hidden">
+                    <label for="rejection_reason" class="block text-sm font-medium text-gray-700 mb-2">Rejection Reason</label>
+                    <textarea name="rejection_reason" id="rejection_reason" rows="4" 
+                              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                              placeholder="Please provide a detailed reason for rejecting this membership request..."></textarea>
+                    <p class="mt-1 text-xs text-gray-500">This reason will be sent to the student via email notification.</p>
+                </div>
+                
+                <!-- Admin Notes -->
+                <div>
+                    <label for="admin_notes" class="block text-sm font-medium text-gray-700 mb-2">Admin Notes (Optional)</label>
+                    <textarea name="admin_notes" id="admin_notes" rows="3" 
+                              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                              placeholder="Internal notes for record keeping..."></textarea>
+                    <p class="mt-1 text-xs text-gray-500">These notes are for internal administrative use only and will not be shared with the student.</p>
+                </div>
+                
+                <!-- Submit Buttons -->
+                <div class="flex justify-end space-x-4 pt-6 border-t border-gray-200">
+                    <a href="{% url 'leads:membership_request_list' %}" 
+                       class="px-6 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors">
+                        Cancel
+                    </a>
+                    <a href="{% url 'leads:club_detail' request.club.pk %}" 
+                       class="px-6 py-2 border border-blue-300 text-sm font-medium rounded-lg text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors">
+                        View Club Details
+                    </a>
+                    <button type="submit" 
+                            class="px-6 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-red-600 hover:bg-red-700 transition-colors">
+                        Submit Authority Decision
+                    </button>
+                </div>
+            </form>
+        </div>
+        {% else %}
+        <!-- Already Processed -->
+        <div class="bg-white rounded-xl shadow-lg p-8 border border-gray-100">
+            <h3 class="text-xl font-bold text-gray-900 mb-4">Membership Request Status</h3>
+            <div class="flex items-center space-x-4">
+                {% if request.status == 'approved' %}
+                    <div class="flex items-center text-green-600">
+                        <svg class="w-6 h-6 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                        </svg>
+                        <span class="font-medium">Membership Request Approved</span>
+                    </div>
+                {% elif request.status == 'in_progress' %}
+                    <div class="flex items-center text-blue-600">
+                        <svg class="w-6 h-6 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"></path>
+                        </svg>
+                        <span class="font-medium">Membership Request In Progress</span>
+                    </div>
+                {% elif request.status == 'rejected' %}
+                    <div class="flex items-center text-red-600">
+                        <svg class="w-6 h-6 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                        </svg>
+                        <span class="font-medium">Membership Request Rejected</span>
+                    </div>
+                {% endif %}
+            </div>
+            
+            {% if request.processed_by %}
+                <p class="text-sm text-gray-600 mt-2">
+                    Processed by {{ request.processed_by.get_full_name|default:request.processed_by.username }} 
+                    on {{ request.processed_date|date:"F d, Y g:i A" }}
+                </p>
+            {% endif %}
+            
+            {% if request.status == 'rejected' and request.rejection_reason %}
+                <div class="mt-4 p-4 bg-red-50 rounded-lg">
+                    <h4 class="text-sm font-medium text-red-800 mb-2">Rejection Reason:</h4>
+                    <p class="text-sm text-red-700">{{ request.rejection_reason }}</p>
+                </div>
+            {% endif %}
+            
+            {% if request.admin_notes %}
+                <div class="mt-4 p-4 bg-gray-50 rounded-lg">
+                    <h4 class="text-sm font-medium text-gray-800 mb-2">Admin Notes:</h4>
+                    <p class="text-sm text-gray-700">{{ request.admin_notes }}</p>
+                </div>
+            {% endif %}
+            
+            <!-- Additional Actions for Processed Requests -->
+            <div class="mt-6 pt-4 border-t border-gray-200">
+                <div class="flex space-x-4">
+                    <a href="{% url 'leads:membership_request_list' %}" 
+                       class="px-4 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors">
+                        Back to Queue
+                    </a>
+                    <a href="{% url 'leads:club_detail' request.club.pk %}" 
+                       class="px-4 py-2 border border-blue-300 text-sm font-medium rounded-lg text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors">
+                        View Club Details
+                    </a>
+                    {% if request.status == 'approved' %}
+                        <a href="{% url 'leads:club_detail' request.club.pk %}" 
+                           class="px-4 py-2 border border-green-300 text-sm font-medium rounded-lg text-green-700 bg-green-50 hover:bg-green-100 transition-colors">
+                            View Member in Club
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<script>
+// Show/hide rejection reason field based on selection
+document.addEventListener('DOMContentLoaded', function() {
+    const actionRadios = document.querySelectorAll('input[name="action"]');
+    const rejectionDiv = document.getElementById('rejectionReasonDiv');
+    const rejectionTextarea = document.getElementById('rejection_reason');
+    
+    if (actionRadios.length > 0 && rejectionDiv) {
+        actionRadios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                if (this.value === 'reject') {
+                    rejectionDiv.classList.remove('hidden');
+                    rejectionTextarea.required = true;
+                } else {
+                    rejectionDiv.classList.add('hidden');
+                    rejectionTextarea.required = false;
+                    rejectionTextarea.value = '';
+                }
+            });
+        });
+    }
+});
+</script>
+{% endblock content %} 

@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="text-gray-600 body-font">
+    <div class="container px-5 py-24 mx-auto">
+        <div class="border-b border-gray-200 py-6 mb-6 w-full flex justify-between items-center">
+            <div class="text-gray-800 text-4xl">
+                My Events
+            </div>
+            <div class="flex space-x-3">
+                <a href="{% url 'leads:lead_list' %}"
+                   class="bg-gray-500 text-white px-6 py-3 rounded hover:bg-gray-600">
+                    Back to My Clubs
+                </a>
+                {% if user_clubs.exists %}
+                <div class="relative">
+                    <select onchange="createEventForClub(this.value)" class="bg-green-500 text-white px-6 py-3 rounded hover:bg-green-600 cursor-pointer">
+                        <option value="">Create Event</option>
+                        {% for club in user_clubs %}
+                            {% if club.status == 'approved' %}
+                            <option value="{% url 'leads:club_event_create' club_pk=club.pk %}">{{ club.name }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Event Status Tabs -->
+        <div class="mb-8">
+            <nav class="flex space-x-8">
+                <a href="?status=all" class="{% if current_status == 'all' %}text-indigo-600 border-indigo-600{% else %}text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300{% endif %} whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+                    All Events ({{ total_events }})
+                </a>
+                <a href="?status=draft" class="{% if current_status == 'draft' %}text-indigo-600 border-indigo-600{% else %}text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300{% endif %} whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+                    Drafts ({{ draft_count }})
+                </a>
+                <a href="?status=pending" class="{% if current_status == 'pending' %}text-indigo-600 border-indigo-600{% else %}text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300{% endif %} whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+                    Pending ({{ pending_count }})
+                </a>
+                <a href="?status=approved" class="{% if current_status == 'approved' %}text-indigo-600 border-indigo-600{% else %}text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300{% endif %} whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+                    Approved ({{ approved_count }})
+                </a>
+            </nav>
+        </div>
+
+        <div class="flex flex-wrap -m-4">
+            {% for event in events %}
+            <div class="p-4 lg:w-1/2 md:w-full">
+                <div class="flex border-2 rounded-lg border-gray-200 border-opacity-50 p-8 sm:flex-row flex-col hover:shadow-lg transition-shadow">
+                    <div class="w-16 h-16 sm:mr-8 sm:mb-0 mb-4 inline-flex items-center justify-center rounded-full bg-indigo-100 text-indigo-500 flex-shrink-0">
+                        <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="w-10 h-10" viewBox="0 0 24 24">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                    </div>
+                    <div class="flex-grow">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h2 class="text-gray-900 text-lg title-font font-medium">{{ event.title }}</h2>
+                                <p class="text-sm text-gray-500">{{ event.club.name }}</p>
+                            </div>
+                            <span class="px-2 py-1 text-xs rounded-full 
+                                {% if event.status == 'draft' %}bg-gray-100 text-gray-800
+                                {% elif event.status == 'pending' %}bg-yellow-100 text-yellow-800
+                                {% elif event.status == 'approved' %}bg-green-100 text-green-800
+                                {% elif event.status == 'rejected' %}bg-red-100 text-red-800
+                                {% else %}bg-blue-100 text-blue-800{% endif %}">
+                                {{ event.status|title }}
+                            </span>
+                        </div>
+                        
+                        <div class="mb-2">
+                            <span class="text-sm text-gray-600">📅 {{ event.date_time|date:"M d, Y" }} at {{ event.date_time|time:"g:i A" }}</span>
+                        </div>
+                        <div class="mb-2">
+                            <span class="text-sm text-gray-600">📍 {{ event.location }}</span>
+                        </div>
+                        <div class="mb-3">
+                            <span class="text-sm text-gray-600">👥 {{ event.registration_count }}/{{ event.capacity }} registered</span>
+                            {% if event.is_full %}
+                                <span class="ml-2 bg-red-100 text-red-800 text-xs px-2 py-1 rounded">Full</span>
+                            {% endif %}
+                        </div>
+                        
+                        <p class="leading-relaxed text-base mb-3">{{ event.description|truncatewords:20 }}</p>
+                        
+                        <div class="flex space-x-3">
+                            <a class="text-indigo-500 inline-flex items-center hover:text-indigo-600" href="{% url 'leads:event_detail' event.pk %}">
+                                View
+                                <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="w-4 h-4 ml-1" viewBox="0 0 24 24">
+                                    <path d="M5 12h14M12 5l7 7-7 7"></path>
+                                </svg>
+                            </a>
+                            {% if event.status == 'draft' or event.status == 'rejected' %}
+                                <a class="text-blue-500 inline-flex items-center hover:text-blue-600" href="{% url 'leads:club_event_update' event.pk %}">
+                                    Edit
+                                    <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="w-4 h-4 ml-1" viewBox="0 0 24 24">
+                                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
+                                        <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                    </svg>
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="p-4 max-w-lg mx-auto justify-center items-center flex">
+                <div class="flex border-2 rounded-lg border-gray-200 border-opacity-50 p-8 sm:flex-row flex-col">
+                    <div class="flex-grow text-center">
+                        <h2 class="text-gray-900 text-lg title-font font-medium mb-3">No events found</h2>
+                        <p class="text-gray-600 mb-4">Start by creating your first event!</p>
+                        {% if user_clubs.exists %}
+                        <div class="space-y-2">
+                            <p class="text-sm text-gray-500">Choose a club to create an event for:</p>
+                            {% for club in user_clubs %}
+                                {% if club.status == 'approved' %}
+                                <a href="{% url 'leads:club_event_create' club_pk=club.pk %}" 
+                                   class="block bg-indigo-500 text-white px-6 py-3 rounded hover:bg-indigo-600 mb-2">
+                                    Create Event for {{ club.name }}
+                                </a>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <p class="text-gray-600">You need to create a club first before you can create events.</p>
+                        <a href="{% url 'leads:lead_create' %}" 
+                           class="bg-green-500 text-white px-6 py-3 rounded hover:bg-green-600 mt-4 inline-block">
+                            Create Club
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <div class="flex justify-center mt-8">
+            <nav class="flex space-x-2">
+                {% if page_obj.has_previous %}
+                    <a href="?page=1{% if current_status != 'all' %}&status={{ current_status }}{% endif %}" class="px-3 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300">First</a>
+                    <a href="?page={{ page_obj.previous_page_number }}{% if current_status != 'all' %}&status={{ current_status }}{% endif %}" class="px-3 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300">Previous</a>
+                {% endif %}
+                
+                <span class="px-3 py-2 bg-indigo-500 text-white rounded">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+                
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if current_status != 'all' %}&status={{ current_status }}{% endif %}" class="px-3 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300">Next</a>
+                    <a href="?page={{ page_obj.paginator.num_pages }}{% if current_status != 'all' %}&status={{ current_status }}{% endif %}" class="px-3 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300">Last</a>
+                {% endif %}
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<script>
+function createEventForClub(url) {
+    if (url) {
+        window.location.href = url;
+    }
+}
+</script>
+{% endblock content %} 

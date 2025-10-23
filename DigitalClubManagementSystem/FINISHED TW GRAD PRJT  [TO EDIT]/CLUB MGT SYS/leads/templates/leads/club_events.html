@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="text-gray-600 body-font">
+    <div class="container px-5 py-24 mx-auto">
+        <!-- Header -->
+        <div class="border-b border-gray-200 py-6 mb-6 w-full">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-gray-800 text-4xl mb-2">{{ club.name }} Events</h1>
+                    {% if has_club_access %}
+                        <p class="text-gray-600">Manage all events for {{ club.name }}</p>
+                    {% else %}
+                        <p class="text-gray-600">All events organized by {{ club.name }}</p>
+                    {% endif %}
+                </div>
+                <div class="flex space-x-3">
+                    {% if has_club_access %}
+                        <a href="{% url 'leads:lead_detail' club.pk %}" 
+                           class="bg-gray-500 text-white px-6 py-3 rounded-lg hover:bg-gray-600 transition-colors">
+                            ← Back to Club
+                        </a>
+                        {% if club.status == 'approved' %}
+                        <a href="{% url 'leads:club_event_create' club_pk=club.pk %}" 
+                           class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors">
+                            Create Event
+                        </a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'leads:club_detail' club.pk %}" 
+                           class="bg-gray-500 text-white px-6 py-3 rounded-lg hover:bg-gray-600 transition-colors">
+                            ← Back to Club
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Search Form -->
+        <div class="mb-8 bg-gray-50 p-6 rounded-lg">
+            <form method="get" class="flex gap-4">
+                <div class="flex-1">
+                    <input type="text" 
+                           name="search" 
+                           value="{{ search_query }}"
+                           placeholder="Search events by title, description, or location..."
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                </div>
+                <button type="submit" class="bg-indigo-500 text-white px-6 py-2 rounded-lg hover:bg-indigo-600 transition-colors">
+                    Search
+                </button>
+                {% if search_query %}
+                <a href="{% url 'leads:club_events' club_pk=club.pk %}" 
+                   class="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600 transition-colors">
+                    Clear
+                </a>
+                {% endif %}
+            </form>
+        </div>
+
+        <!-- Upcoming Events -->
+        {% if upcoming_events %}
+        <div class="mb-12">
+            <h2 class="text-2xl font-medium text-gray-900 mb-6 flex items-center">
+                <svg class="w-6 h-6 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                Upcoming Events ({{ upcoming_events.count }})
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for event in upcoming_events %}
+                <div class="border-2 border-green-200 bg-green-50 rounded-lg p-6 hover:shadow-lg transition-shadow">
+                    <div class="flex justify-between items-start mb-3">
+                        <h3 class="text-lg font-medium text-gray-900">{{ event.title }}</h3>
+                        <div class="flex flex-col space-y-1">
+                            {% if has_club_access %}
+                                <span class="text-xs px-2 py-1 rounded
+                                  {% if event.status == 'pending' %}bg-yellow-100 text-yellow-800
+                                  {% elif event.status == 'approved' %}bg-green-100 text-green-800
+                                  {% elif event.status == 'rejected' %}bg-red-100 text-red-800
+                                  {% else %}bg-blue-100 text-blue-800{% endif %}">
+                                  {{ event.status|title }}
+                                </span>
+                                {% if not event.is_public %}
+                                <span class="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded">Private</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">Upcoming</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-gray-600 flex items-center">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            {{ event.date_time|date:"M d, Y" }} at {{ event.date_time|time:"g:i A" }}
+                        </p>
+                        <p class="text-gray-600 flex items-center">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                            {{ event.location }}
+                        </p>
+                    </div>
+                    <p class="text-gray-600 mb-4">{{ event.description|truncatewords:20 }}</p>
+                    <div class="flex space-x-2">
+                        <a href="{% url 'leads:event_detail' event.pk %}" 
+                           class="bg-indigo-500 text-white px-4 py-2 rounded hover:bg-indigo-600 transition-colors inline-flex items-center">
+                            View Details
+                            <svg class="w-4 h-4 ml-2" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none">
+                                <path d="M5 12h14M12 5l7 7-7 7"></path>
+                            </svg>
+                        </a>
+                        {% if has_club_access %}
+                        <a href="{% url 'leads:club_event_update' event.pk %}" 
+                           class="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600 transition-colors">
+                            Edit
+                        </a>
+                        {% if event.status == 'approved' %}
+                        <a href="{% url 'leads:event_cancel' event.pk %}" 
+                           class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition-colors"
+                           onclick="return confirm('Are you sure you want to cancel this event?')">
+                            Cancel
+                        </a>
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Past Events -->
+        {% if past_events %}
+        <div class="mb-12">
+            <h2 class="text-2xl font-medium text-gray-900 mb-6 flex items-center">
+                <svg class="w-6 h-6 mr-2 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                Past Events ({{ past_events.count }})
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for event in past_events %}
+                <div class="border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-shadow">
+                    <div class="flex justify-between items-start mb-3">
+                        <h3 class="text-lg font-medium text-gray-900">{{ event.title }}</h3>
+                        <div class="flex flex-col space-y-1">
+                            {% if has_club_access %}
+                                <span class="text-xs px-2 py-1 rounded
+                                  {% if event.status == 'pending' %}bg-yellow-100 text-yellow-800
+                                  {% elif event.status == 'approved' %}bg-green-100 text-green-800
+                                  {% elif event.status == 'rejected' %}bg-red-100 text-red-800
+                                  {% else %}bg-blue-100 text-blue-800{% endif %}">
+                                  {{ event.status|title }}
+                                </span>
+                                {% if not event.is_public %}
+                                <span class="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded">Private</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded">Completed</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-gray-600 flex items-center">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            {{ event.date_time|date:"M d, Y" }} at {{ event.date_time|time:"g:i A" }}
+                        </p>
+                        <p class="text-gray-600 flex items-center">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                            {{ event.location }}
+                        </p>
+                    </div>
+                    <p class="text-gray-600 mb-4">{{ event.description|truncatewords:20 }}</p>
+                    <div class="flex space-x-2">
+                        <a href="{% url 'leads:event_detail' event.pk %}" 
+                           class="text-indigo-500 hover:text-indigo-600 inline-flex items-center">
+                            View Details
+                            <svg class="w-4 h-4 ml-2" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none">
+                                <path d="M5 12h14M12 5l7 7-7 7"></path>
+                            </svg>
+                        </a>
+                        {% if has_club_access %}
+                        <a href="{% url 'leads:club_event_update' event.pk %}" 
+                           class="text-yellow-500 hover:text-yellow-600 inline-flex items-center">
+                            Edit
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Cancelled Events -->
+        {% if cancelled_events and has_club_access %}
+        <div class="mb-12">
+            <h2 class="text-2xl font-medium text-gray-900 mb-6 flex items-center">
+                <svg class="w-6 h-6 mr-2 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                </svg>
+                Cancelled Events ({{ cancelled_count }})
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for event in cancelled_events %}
+                <div class="border-2 border-red-200 bg-red-50 rounded-lg p-6 hover:shadow-lg transition-shadow relative">
+                    <!-- Cancelled Overlay -->
+                    <div class="absolute top-2 right-2">
+                        <span class="bg-red-500 text-white text-xs px-3 py-1 rounded-full font-medium">
+                            CANCELLED
+                        </span>
+                    </div>
+                    
+                    <div class="flex justify-between items-start mb-3 pr-20">
+                        <h3 class="text-lg font-medium text-gray-900 line-through">{{ event.title }}</h3>
+                    </div>
+                    
+                    <div class="space-y-2 mb-4">
+                        <p class="text-gray-600 flex items-center">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            <span class="line-through">{{ event.date_time|date:"M d, Y" }} at {{ event.date_time|time:"g:i A" }}</span>
+                        </p>
+                        <p class="text-gray-600 flex items-center">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                            <span class="line-through">{{ event.location }}</span>
+                        </p>
+                    </div>
+                    
+                    <p class="text-gray-600 mb-4 line-through">{{ event.description|truncatewords:20 }}</p>
+                    
+                    <!-- Cancellation Reason -->
+                    {% if event.rejection_reason %}
+                    <div class="bg-red-100 border border-red-200 rounded-lg p-3 mb-4">
+                        <h4 class="text-sm font-medium text-red-800 mb-1">Cancellation Reason:</h4>
+                        <p class="text-sm text-red-700">{{ event.rejection_reason }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="flex space-x-2">
+                        <a href="{% url 'leads:event_detail' event.pk %}" 
+                           class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition-colors inline-flex items-center">
+                            View Details
+                            <svg class="w-4 h-4 ml-2" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none">
+                                <path d="M5 12h14M12 5l7 7-7 7"></path>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- No Events Message -->
+        {% if not upcoming_events and not past_events and not cancelled_events %}
+        <div class="text-center py-12">
+            <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2-2v12a2 2 0 002 2z"></path>
+            </svg>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">No Events Found</h3>
+            {% if search_query %}
+                <p class="text-gray-600 mb-4">No events match your search criteria.</p>
+                <a href="{% url 'leads:club_events' club_pk=club.pk %}" 
+                   class="text-indigo-500 hover:text-indigo-600">View all events</a>
+            {% else %}
+                {% if has_club_access %}
+                    <p class="text-gray-600 mb-4">{{ club.name }} hasn't organized any events yet.</p>
+                    {% if club.status == 'approved' %}
+                    <a href="{% url 'leads:club_event_create' club_pk=club.pk %}" 
+                       class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors">
+                        Create Your First Event
+                    </a>
+                    {% endif %}
+                {% else %}
+                    <p class="text-gray-600">{{ club.name }} hasn't organized any events yet.</p>
+                {% endif %}
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <div class="flex justify-center mt-8">
+            <nav class="flex space-x-2">
+                {% if page_obj.has_previous %}
+                    <a href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}" 
+                       class="px-3 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300">First</a>
+                    <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}" 
+                       class="px-3 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300">Previous</a>
+                {% endif %}
+                
+                <span class="px-3 py-2 bg-indigo-500 text-white rounded">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+                
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}" 
+                       class="px-3 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300">Next</a>
+                    <a href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}" 
+                       class="px-3 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300">Last</a>
+                {% endif %}
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock content %} 

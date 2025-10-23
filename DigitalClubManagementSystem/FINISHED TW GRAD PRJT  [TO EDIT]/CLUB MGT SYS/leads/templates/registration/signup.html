@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<section class="text-gray-600 body-font">
+    <div class="container px-5 py-24 mx-auto flex flex-wrap items-center">
+        <div class="lg:w-3/5 md:w-1/2 md:pr-16 lg:pr-0 pr-0">
+            <h1 class="title-font font-medium text-3xl text-gray-900">Join Our Community</h1>
+            <p class="leading-relaxed mt-4">Create your account to start participating in university clubs and events. Choose your role and get started today!</p>
+            
+            <!-- Benefits -->
+            <div class="mt-8 space-y-4">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0">
+                        <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-gray-900">Discover Clubs</h3>
+                        <p class="text-sm text-gray-600">Browse and join clubs that match your interests</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start">
+                    <div class="flex-shrink-0">
+                        <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-gray-900">Attend Events</h3>
+                        <p class="text-sm text-gray-600">Register for exciting events and activities</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start">
+                    <div class="flex-shrink-0">
+                        <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-gray-900">Lead & Organize</h3>
+                        <p class="text-sm text-gray-600">Create your own club and organize events</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="lg:w-2/6 md:w-1/2 bg-gray-100 rounded-lg p-8 flex flex-col md:ml-auto w-full mt-10 md:mt-0">
+            <h2 class="text-gray-900 text-lg font-medium title-font mb-5">Create Account</h2>
+            
+            {% if form.errors %}
+                <div class="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+                    <div class="flex">
+                        <svg class="w-5 h-5 text-red-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                        </svg>
+                        <div>
+                            <h3 class="text-sm font-medium text-red-800">Registration Failed</h3>
+                            <div class="text-sm text-red-700 mt-1">
+                                {% for field, errors in form.errors.items %}
+                                    {% for error in errors %}
+                                        <p>{{ error }}</p>
+                                    {% endfor %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div class="relative">
+                        <label for="{{ form.first_name.id_for_label }}" class="leading-7 text-sm text-gray-600">First Name</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div class="relative">
+                        <label for="{{ form.last_name.id_for_label }}" class="leading-7 text-sm text-gray-600">Last Name</label>
+                        {{ form.last_name }}
+                    </div>
+                </div>
+                
+                <div class="relative mb-4">
+                    <label for="{{ form.username.id_for_label }}" class="leading-7 text-sm text-gray-600">Username</label>
+                    {{ form.username }}
+                </div>
+                
+                <div class="relative mb-4">
+                    <label for="{{ form.email.id_for_label }}" class="leading-7 text-sm text-gray-600">Email</label>
+                    {{ form.email }}
+                </div>
+                
+                <div class="relative mb-4">
+                    <label for="{{ form.password1.id_for_label }}" class="leading-7 text-sm text-gray-600">Password</label>
+                    {{ form.password1 }}
+                </div>
+                
+                <div class="relative mb-4">
+                    <label for="{{ form.password2.id_for_label }}" class="leading-7 text-sm text-gray-600">Confirm Password</label>
+                    {{ form.password2 }}
+                </div>
+                
+                <!-- Role Selection -->
+                <div class="relative mb-4">
+                    <label class="leading-7 text-sm text-gray-600">Account Type</label>
+                    <div class="mt-2 space-y-2">
+                        <div class="flex items-center">
+                            <input type="radio" name="user_type" value="student" id="student" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300" checked>
+                            <label for="student" class="ml-2 block text-sm text-gray-900">Student</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="user_type" value="club_leader" id="club_leader" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300">
+                            <label for="club_leader" class="ml-2 block text-sm text-gray-900">Club Leader</label>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Club leaders can create and manage clubs after admin approval</p>
+                </div>
+                
+                <!-- Terms and Conditions -->
+                <div class="flex items-center mb-4">
+                    <input type="checkbox" name="terms" id="terms" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded" required>
+                    <label for="terms" class="ml-2 block text-sm text-gray-900">
+                        I agree to the <a href="#" class="text-indigo-600 hover:text-indigo-500">Terms of Service</a> and <a href="#" class="text-indigo-600 hover:text-indigo-500">Privacy Policy</a>
+                    </label>
+                </div>
+                
+                <button type="submit" class="text-white bg-indigo-500 border-0 py-2 px-8 focus:outline-none hover:bg-indigo-600 rounded text-lg w-full">
+                    Create Account
+                </button>
+            </form>
+            
+            <div class="mt-6 text-center">
+                <p class="text-sm text-gray-600">
+                    Already have an account? 
+                    <a href="{% url 'login' %}" class="text-indigo-600 hover:text-indigo-500">Sign in here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock content %} 

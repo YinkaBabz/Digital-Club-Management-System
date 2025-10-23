@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<section class="text-gray-600 body-font">
+    <div class="container px-5 py-24 mx-auto">
+        <!-- Header Section -->
+        <div class="border-b border-gray-200 py-6 mb-8 w-full">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-gray-800 text-4xl font-bold mb-2">Promote Member to Leader</h1>
+                    <p class="text-gray-600">Promote {{ member.user.get_full_name|default:member.user.username }} to club leadership</p>
+                </div>
+                <a href="{% url 'leads:club_member_detail' member.pk %}" 
+                   class="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600 transition-colors">
+                    ← Back to Member Details
+                </a>
+            </div>
+        </div>
+
+        <!-- Member Information Card -->
+        <div class="bg-white rounded-xl shadow-lg border border-gray-100 mb-8 p-6">
+            <div class="flex items-center">
+                <div class="w-16 h-16 bg-gradient-to-br from-indigo-400 to-purple-500 rounded-full flex items-center justify-center text-white font-bold text-xl shadow-lg mr-4">
+                    {{ member.user.first_name|first|default:member.user.username|first|upper }}{{ member.user.last_name|first|upper }}
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-gray-900">{{ member.user.get_full_name|default:member.user.username }}</h3>
+                    <p class="text-gray-600">{{ member.user.email }}</p>
+                    <div class="flex items-center mt-2">
+                        <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full font-medium mr-2">
+                            Current Member
+                        </span>
+                        {% if member.club %}
+                        <span class="text-sm text-gray-600">
+                            Member of {{ member.club.name }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Promotion Form -->
+        <div class="bg-white rounded-xl shadow-lg border border-gray-100 p-8">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">Leadership Assignment</h2>
+                <p class="text-gray-600">Select which club this member will lead. They will be granted leadership privileges and responsibilities.</p>
+            </div>
+
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+                
+                <!-- Club Selection -->
+                <div>
+                    <label for="{{ form.club.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Select Club to Lead
+                    </label>
+                    <div class="relative">
+                        {{ form.club }}
+                        {% if form.club.help_text %}
+                        <p class="mt-2 text-sm text-gray-500">{{ form.club.help_text }}</p>
+                        {% endif %}
+                    </div>
+                    {% if form.club.errors %}
+                    <div class="mt-2 text-sm text-red-600">
+                        {{ form.club.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Warning Notice -->
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <svg class="h-5 w-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="text-sm font-medium text-yellow-800">Important Notice</h3>
+                            <div class="mt-2 text-sm text-yellow-700">
+                                <ul class="list-disc list-inside space-y-1">
+                                    <li>This action will grant the member full leadership privileges for the selected club</li>
+                                    <li>The member will be able to create events, manage announcements, and oversee club activities</li>
+                                    <li>Each club can only have one leader at a time</li>
+                                    <li>This action cannot be easily undone - consider carefully before proceeding</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex justify-end space-x-4 pt-6 border-t border-gray-200">
+                    <a href="{% url 'leads:club_member_detail' member.pk %}" 
+                       class="bg-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-400 transition-colors">
+                        Cancel
+                    </a>
+                    <button type="submit" 
+                            class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition-colors flex items-center"
+                            onclick="return confirm('Are you sure you want to promote {{ member.user.get_full_name|default:member.user.username }} to club leader? This action will grant them full leadership privileges.')">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        Promote to Leader
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Leadership Benefits Info -->
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 mt-8">
+            <h3 class="text-lg font-semibold text-blue-900 mb-3">Leadership Privileges Include:</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="flex items-start">
+                    <svg class="w-5 h-5 text-blue-600 mt-0.5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="text-blue-800">Create and manage club events</span>
+                </div>
+                <div class="flex items-start">
+                    <svg class="w-5 h-5 text-blue-600 mt-0.5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="text-blue-800">Post club announcements</span>
+                </div>
+                <div class="flex items-start">
+                    <svg class="w-5 h-5 text-blue-600 mt-0.5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="text-blue-800">Manage club member applications</span>
+                </div>
+                <div class="flex items-start">
+                    <svg class="w-5 h-5 text-blue-600 mt-0.5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="text-blue-800">Access leadership dashboard</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock content %} 

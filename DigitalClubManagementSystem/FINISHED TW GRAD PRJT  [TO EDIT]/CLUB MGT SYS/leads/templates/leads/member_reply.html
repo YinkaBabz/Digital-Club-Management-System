@@ -1,0 +1,442 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Reply to {{ leader.get_full_name|default:leader.username }} • {{ club.name }}{% endblock title %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div class="max-w-4xl mx-auto pt-8 pb-12 px-4">
+        
+        <!-- Enhanced Header with Conversation Context -->
+        <div class="bg-white rounded-xl shadow-xl p-6 mb-8 border border-blue-100">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center space-x-4">
+                    <a href="{% url 'leads:message_detail' pk=original_message.id %}" 
+                       class="text-gray-400 hover:text-gray-600 transition-colors p-2 rounded-full hover:bg-gray-100">
+                        <i class="fas fa-arrow-left text-lg"></i>
+                    </a>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900 flex items-center">
+                            <i class="fas fa-reply text-blue-600 mr-3"></i>
+                            Reply to Message
+                        </h1>
+                        <p class="text-gray-600 mt-1">Continue your conversation with {{ club.name }}</p>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="flex items-center space-x-2">
+                    <a href="{% url 'leads:member_conversation_history' club_id=club.id %}" 
+                       class="text-gray-500 hover:text-gray-700 p-2 rounded-full hover:bg-gray-100 transition-colors"
+                       title="View full conversation">
+                        <i class="fas fa-history"></i>
+                    </a>
+                    <a href="{% url 'leads:club_detail' pk=club.id %}" 
+                       class="text-gray-500 hover:text-gray-700 p-2 rounded-full hover:bg-gray-100 transition-colors"
+                       title="Club details">
+                        <i class="fas fa-info-circle"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Conversation Thread Header -->
+            <div class="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg p-4 text-white">
+                <div class="flex items-center space-x-3">
+                    {% if club.logo %}
+                        <img class="w-12 h-12 rounded-full object-cover border-2 border-white" src="{{ club.logo.url }}" alt="{{ club.name }}">
+                    {% else %}
+                        <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center border-2 border-white">
+                            <span class="text-white font-bold text-lg">{{ club.name.0|upper }}</span>
+                        </div>
+                    {% endif %}
+                    <div class="flex-1">
+                        <h3 class="font-semibold text-lg">{{ club.name }}</h3>
+                        <p class="text-blue-100 text-sm">
+                            Conversation with {{ leader.get_full_name|default:leader.username }}
+                        </p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-blue-100 text-xs">Original Message</p>
+                        <p class="text-white text-sm font-medium">{{ original_message.created_at|date:"M d, g:i A" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message Thread Display -->
+        <div class="bg-white rounded-xl shadow-xl overflow-hidden mb-8 border border-blue-100">
+            <!-- Thread Header -->
+            <div class="bg-gray-50 px-6 py-4 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                        <i class="fas fa-comment-dots text-blue-600 mr-2"></i>
+                        Message Thread
+                    </h3>
+                    <span class="text-sm text-gray-500">
+                        {% if original_message.subject %}
+                            {{ original_message.subject }}
+                        {% else %}
+                            Conversation
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Original Message Display -->
+            <div class="p-6">
+                <div class="flex items-start space-x-4">
+                    <!-- Leader Avatar -->
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center shadow-md">
+                            <span class="text-white font-bold text-lg">
+                                {{ leader.get_full_name.0|default:leader.username.0|upper }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Message Content -->
+                    <div class="flex-1 min-w-0">
+                        <!-- Message Header -->
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h4 class="text-lg font-semibold text-gray-900">
+                                    {{ leader.get_full_name|default:leader.username }}
+                                </h4>
+                                <div class="flex items-center space-x-2 text-sm text-gray-500">
+                                    <span>{{ original_message.created_at|date:"F d, Y" }}</span>
+                                    <span>•</span>
+                                    <span>{{ original_message.created_at|time:"g:i A" }}</span>
+                                    {% if original_message.is_urgent %}
+                                        <span class="ml-2 bg-red-100 text-red-800 text-xs font-medium px-2 py-1 rounded-full">
+                                            🚨 URGENT
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="text-xs text-gray-400">
+                                <i class="fas fa-user-tie mr-1"></i>
+                                Club Leader
+                            </div>
+                        </div>
+                        
+                        <!-- Message Body -->
+                        <div class="bg-gray-50 rounded-lg p-4 border-l-4 border-blue-500">
+                            <div class="prose prose-sm max-w-none">
+                                <div class="text-gray-800 whitespace-pre-wrap leading-relaxed">{{ original_message.message }}</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Message Footer -->
+                        <div class="flex items-center justify-between mt-4 pt-3 border-t border-gray-100">
+                            <div class="text-xs text-gray-500">
+                                <i class="fas fa-clock mr-1"></i>
+                                Sent {{ original_message.created_at|timesince }} ago
+                            </div>
+                            {% if original_message.email_sent %}
+                                <div class="text-xs text-green-600">
+                                    <i class="fas fa-check-circle mr-1"></i>
+                                    Email delivered
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced Reply Form -->
+        <div class="bg-white rounded-xl shadow-xl overflow-hidden border border-blue-100">
+            <!-- Form Header -->
+            <div class="bg-gradient-to-r from-green-500 to-emerald-600 px-6 py-4">
+                <h3 class="text-lg font-semibold text-white flex items-center">
+                    <i class="fas fa-reply mr-2"></i>
+                    Compose Your Reply
+                </h3>
+                <p class="text-green-100 text-sm mt-1">
+                    Send your response to {{ leader.get_full_name|default:leader.username }}
+                </p>
+            </div>
+            
+            <!-- Reply Form -->
+            <div class="p-6">
+                <form method="post" class="space-y-6" id="replyForm">
+                    {% csrf_token %}
+                    
+                    <!-- User Info Bar -->
+                    <div class="flex items-center space-x-3 pb-4 border-b border-gray-100">
+                        <div class="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center">
+                            <span class="text-white font-bold">
+                                {{ request.user.get_full_name.0|default:request.user.username.0|upper }}
+                            </span>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-gray-900">{{ request.user.get_full_name|default:request.user.username }}</p>
+                            <p class="text-sm text-gray-500">Club Member</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Message Input -->
+                    <div>
+                        <label for="{{ form.message.id_for_label }}" class="block text-sm font-semibold text-gray-900 mb-2">
+                            Your Message
+                        </label>
+                        <div class="relative">
+                            {{ form.message }}
+                            <div class="absolute bottom-3 right-3 text-xs text-gray-400">
+                                <span id="charCount">0</span> characters
+                            </div>
+                        </div>
+                        {% if form.message.errors %}
+                            <p class="mt-2 text-sm text-red-600 flex items-center">
+                                <i class="fas fa-exclamation-circle mr-1"></i>
+                                {{ form.message.errors.0 }}
+                            </p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Message Options -->
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                {{ form.urgent }}
+                                <label for="{{ form.urgent.id_for_label }}" class="text-sm font-medium text-gray-700 flex items-center">
+                                    <i class="fas fa-exclamation-triangle text-red-500 mr-1"></i>
+                                    Mark as urgent
+                                </label>
+                            </div>
+                            <div class="text-xs text-gray-500">
+                                <i class="fas fa-info-circle mr-1"></i>
+                                Urgent messages are prioritized and highlighted
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="flex items-center justify-between pt-6 border-t border-gray-200">
+                        <div class="flex items-center text-sm text-gray-600">
+                            <i class="fas fa-paper-plane mr-2 text-green-600"></i>
+                            <span>Reply will be sent via email and system notification</span>
+                        </div>
+                        <div class="flex space-x-3">
+                            <a href="{% url 'leads:message_detail' pk=original_message.id %}" 
+                               class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors duration-200 flex items-center">
+                                <i class="fas fa-times mr-2"></i>
+                                Cancel
+                            </a>
+                            <button type="submit" 
+                                    class="px-6 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg font-medium hover:from-green-600 hover:to-emerald-700 transition-all duration-200 flex items-center shadow-md hover:shadow-lg">
+                                <i class="fas fa-paper-plane mr-2"></i>
+                                Send Reply
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Enhanced Help & Tips Section -->
+        <div class="mt-8 bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl p-6 border border-amber-200">
+            <div class="flex items-start space-x-4">
+                <div class="flex-shrink-0">
+                    <div class="w-10 h-10 bg-gradient-to-br from-amber-400 to-orange-500 rounded-full flex items-center justify-center">
+                        <i class="fas fa-lightbulb text-white"></i>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-3">Messaging Best Practices</h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="space-y-2">
+                            <div class="flex items-center text-sm text-gray-700">
+                                <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                <span>Be clear and specific in your response</span>
+                            </div>
+                            <div class="flex items-center text-sm text-gray-700">
+                                <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                <span>Use professional and respectful language</span>
+                            </div>
+                            <div class="flex items-center text-sm text-gray-700">
+                                <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                <span>Include relevant details and context</span>
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex items-center text-sm text-gray-700">
+                                <i class="fas fa-exclamation-triangle text-amber-500 mr-2"></i>
+                                <span>Use urgent flag only for time-sensitive matters</span>
+                            </div>
+                            <div class="flex items-center text-sm text-gray-700">
+                                <i class="fas fa-envelope text-blue-500 mr-2"></i>
+                                <span>Reply will be sent via email notification</span>
+                            </div>
+                            <div class="flex items-center text-sm text-gray-700">
+                                <i class="fas fa-history text-purple-500 mr-2"></i>
+                                <span>View full conversation history anytime</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Enhanced JavaScript for Better UX -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const messageTextarea = document.querySelector('#id_message');
+    const charCount = document.querySelector('#charCount');
+    const form = document.querySelector('#replyForm');
+    const submitButton = form.querySelector('button[type="submit"]');
+    
+    // Character counter
+    if (messageTextarea && charCount) {
+        messageTextarea.addEventListener('input', function() {
+            const count = this.value.length;
+            charCount.textContent = count;
+            
+            // Visual feedback for character count
+            if (count > 500) {
+                charCount.classList.add('text-amber-600');
+                charCount.classList.remove('text-gray-400');
+            } else if (count > 800) {
+                charCount.classList.add('text-red-600');
+                charCount.classList.remove('text-amber-600', 'text-gray-400');
+            } else {
+                charCount.classList.add('text-gray-400');
+                charCount.classList.remove('text-amber-600', 'text-red-600');
+            }
+        });
+        
+        // Auto-resize textarea
+        messageTextarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+        
+        // Focus on load
+        messageTextarea.focus();
+    }
+    
+    // Form submission enhancement
+    if (form && submitButton) {
+        form.addEventListener('submit', function(e) {
+            const message = messageTextarea.value.trim();
+            
+            if (!message) {
+                e.preventDefault();
+                messageTextarea.focus();
+                
+                // Show validation message
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'mt-2 text-sm text-red-600 flex items-center';
+                errorDiv.innerHTML = '<i class="fas fa-exclamation-circle mr-1"></i>Please write a message before sending.';
+                
+                const existingError = messageTextarea.parentNode.querySelector('.text-red-600');
+                if (existingError) {
+                    existingError.remove();
+                }
+                
+                messageTextarea.parentNode.appendChild(errorDiv);
+                return false;
+            }
+            
+            // Disable submit button and show loading state
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Sending...';
+            submitButton.classList.add('opacity-75');
+        });
+    }
+    
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        // Ctrl/Cmd + Enter to submit
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            if (messageTextarea && messageTextarea === document.activeElement) {
+                form.submit();
+            }
+        }
+        
+        // Escape to cancel
+        if (e.key === 'Escape') {
+            const cancelButton = document.querySelector('a[href*="message_detail"]');
+            if (cancelButton) {
+                window.location.href = cancelButton.href;
+            }
+        }
+    });
+    
+    // Auto-save draft (optional enhancement)
+    let saveTimeout;
+    if (messageTextarea) {
+        messageTextarea.addEventListener('input', function() {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                const draftKey = `reply_draft_${window.location.pathname}`;
+                localStorage.setItem(draftKey, this.value);
+            }, 1000);
+        });
+        
+        // Load draft on page load
+        const draftKey = `reply_draft_${window.location.pathname}`;
+        const savedDraft = localStorage.getItem(draftKey);
+        if (savedDraft && !messageTextarea.value) {
+            messageTextarea.value = savedDraft;
+            messageTextarea.dispatchEvent(new Event('input'));
+        }
+        
+        // Clear draft on successful submit
+        form.addEventListener('submit', function() {
+            localStorage.removeItem(draftKey);
+        });
+    }
+});
+</script>
+
+<style>
+/* Enhanced styling for better UX */
+#id_message {
+    min-height: 120px;
+    resize: vertical;
+    border: 2px solid #e5e7eb;
+    border-radius: 0.75rem;
+    padding: 1rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    transition: all 0.2s ease;
+}
+
+#id_message:focus {
+    border-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    outline: none;
+}
+
+/* Smooth transitions for form elements */
+.transition-all {
+    transition: all 0.3s ease;
+}
+
+/* Loading state for submit button */
+button:disabled {
+    cursor: not-allowed;
+}
+
+/* Responsive improvements */
+@media (max-width: 640px) {
+    .max-w-4xl {
+        max-width: 100%;
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    
+    .flex-col-reverse {
+        flex-direction: column-reverse;
+    }
+    
+    .space-x-3 > * + * {
+        margin-left: 0;
+        margin-top: 0.75rem;
+    }
+}
+</style>
+{% endblock content %} 

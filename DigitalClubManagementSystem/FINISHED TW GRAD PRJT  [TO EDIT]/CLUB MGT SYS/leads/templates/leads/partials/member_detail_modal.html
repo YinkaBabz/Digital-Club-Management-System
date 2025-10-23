@@ -1,0 +1,174 @@
+<!-- Member Detail Modal Content -->
+<div class="bg-white rounded-xl p-6 max-w-2xl mx-auto">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6">
+        <h3 class="text-2xl font-bold text-gray-900">Member Details</h3>
+        <button onclick="closeMemberModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Member Information -->
+    <div class="space-y-6">
+        <!-- Profile Section -->
+        <div class="flex items-center bg-gray-50 rounded-lg p-4">
+            <div class="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mr-4">
+                <span class="text-indigo-600 font-bold text-xl">
+                    {{ member.user.first_name|first|default:member.user.username|first }}{{ member.user.last_name|first }}
+                </span>
+            </div>
+            <div class="flex-1">
+                <h4 class="text-xl font-semibold text-gray-900">{{ member.user.get_full_name|default:member.user.username }}</h4>
+                <p class="text-gray-600">{{ member.user.email }}</p>
+                <div class="flex items-center mt-2">
+                    <span class="px-3 py-1 bg-{{ member.status == 'approved' and 'green' or 'yellow' }}-100 text-{{ member.status == 'approved' and 'green' or 'yellow' }}-800 rounded-full text-sm font-medium">
+                        {{ member.status|title }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Member Details Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Basic Information -->
+            <div class="bg-blue-50 rounded-lg p-4">
+                <h5 class="font-semibold text-blue-900 mb-3">📋 Basic Information</h5>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-blue-700">Username:</span>
+                        <span class="text-blue-900 font-medium">{{ member.user.username }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-blue-700">Email:</span>
+                        <span class="text-blue-900 font-medium">{{ member.user.email }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-blue-700">First Name:</span>
+                        <span class="text-blue-900 font-medium">{{ member.user.first_name|default:"Not provided" }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-blue-700">Last Name:</span>
+                        <span class="text-blue-900 font-medium">{{ member.user.last_name|default:"Not provided" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Membership Information -->
+            <div class="bg-green-50 rounded-lg p-4">
+                <h5 class="font-semibold text-green-900 mb-3">🏛️ Membership Info</h5>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-green-700">Club:</span>
+                        <span class="text-green-900 font-medium">{{ member.club.name }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-green-700">Status:</span>
+                        <span class="text-green-900 font-medium">{{ member.status|title }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-green-700">Joined:</span>
+                        <span class="text-green-900 font-medium">{{ member.joined_date|date:"M d, Y" }}</span>
+                    </div>
+                    {% if member.role %}
+                    <div class="flex justify-between">
+                        <span class="text-green-700">Role:</span>
+                        <span class="text-green-900 font-medium">{{ member.role|title }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Account Information -->
+            <div class="bg-purple-50 rounded-lg p-4">
+                <h5 class="font-semibold text-purple-900 mb-3">👤 Account Details</h5>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-purple-700">User ID:</span>
+                        <span class="text-purple-900 font-medium">#{{ member.user.id }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-purple-700">Date Joined:</span>
+                        <span class="text-purple-900 font-medium">{{ member.user.date_joined|date:"M d, Y" }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-purple-700">Last Login:</span>
+                        <span class="text-purple-900 font-medium">
+                            {% if member.user.last_login %}
+                                {{ member.user.last_login|date:"M d, Y" }}
+                            {% else %}
+                                Never
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-purple-700">Active:</span>
+                        <span class="text-purple-900 font-medium">
+                            {% if member.user.is_active %}
+                                <span class="text-green-600">✓ Yes</span>
+                            {% else %}
+                                <span class="text-red-600">✗ No</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Summary -->
+            <div class="bg-orange-50 rounded-lg p-4">
+                <h5 class="font-semibold text-orange-900 mb-3">📊 Activity Summary</h5>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-orange-700">Member Since:</span>
+                        <span class="text-orange-900 font-medium">
+                            {{ member.joined_date|timesince }} ago
+                        </span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-orange-700">Account Type:</span>
+                        <span class="text-orange-900 font-medium">
+                            {% if member.user.is_club_leader %}
+                                Club Leader
+                            {% elif member.user.is_activity_center_staff %}
+                                Staff Member
+                            {% else %}
+                                Student Member
+                            {% endif %}
+                        </span>
+                    </div>
+                    {% if member.user.userprofile %}
+                    <div class="flex justify-between">
+                        <span class="text-orange-700">Organization:</span>
+                        <span class="text-orange-900 font-medium">{{ member.user.userprofile.organization.name|default:"Not assigned" }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Notes -->
+        {% if member.notes %}
+        <div class="bg-gray-50 rounded-lg p-4">
+            <h5 class="font-semibold text-gray-900 mb-3">📝 Notes</h5>
+            <p class="text-gray-700 text-sm">{{ member.notes }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Action Buttons -->
+        <div class="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
+            <button onclick="closeMemberModal()" 
+                    class="px-4 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+                Close
+            </button>
+            
+            <a href="{% url 'leads:club_member_message' pk=member.id %}" 
+               class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
+                <svg class="w-4 h-4 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                </svg>
+                Send Message
+            </a>
+        </div>
+    </div>
+</div> 

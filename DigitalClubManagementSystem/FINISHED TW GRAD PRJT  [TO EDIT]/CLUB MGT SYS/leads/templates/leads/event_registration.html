@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<section class="text-gray-600 body-font">
+    <div class="container px-5 py-24 mx-auto">
+        <div class="lg:w-1/2 md:w-2/3 mx-auto">
+            <div class="border-b border-gray-200 py-6 mb-6 w-full">
+                <div class="text-gray-800 text-3xl">
+                    Register for Event
+                </div>
+            </div>
+            
+            <!-- Event Information -->
+            <div class="bg-gray-50 p-6 rounded-lg mb-8">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">{{ event.title }}</h2>
+                <div class="space-y-2 text-gray-600">
+                    <p>📅 {{ event.date_time|date:"l, F d, Y" }} at {{ event.date_time|time:"g:i A" }}</p>
+                    <p>📍 {{ event.location }}</p>
+                    <p>🏢 {{ event.club.name }}</p>
+                    <p>👥 {{ registration_count }}/{{ event.capacity }} registered</p>
+                </div>
+            </div>
+            
+            <!-- Registration Form -->
+            <form method="post">
+                {% csrf_token %}
+                {{ form|crispy }}
+                
+                <div class="flex justify-between mt-6">
+                    <a href="{% url 'leads:event_detail' event.pk %}" 
+                       class="bg-gray-500 text-white px-6 py-3 rounded hover:bg-gray-600">
+                        Cancel
+                    </a>
+                    <button type="submit" 
+                            class="bg-indigo-500 text-white px-6 py-3 rounded hover:bg-indigo-600">
+                        Register for Event
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock content %} 

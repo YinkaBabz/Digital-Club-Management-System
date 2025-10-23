@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMU CLUB MANAGEMENT</title>
+    <link href="{% static 'css/style.css' %}" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio,line-clamp,container-queries"></script>
+    <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+</head>
+<body>
+    
+    {% include "navbar.html" %}
+
+    <!-- Simple Messages Display -->
+    {% if messages %}
+    <div class="bg-white border-b border-gray-200" id="messages-container">
+        <div class="container mx-auto px-4 py-3">
+            {% for message in messages %}
+            <div class="mb-2 last:mb-0 p-3 rounded-lg text-sm message-item
+                {% if message.level_tag == 'success' %}bg-green-50 text-green-800 border border-green-200
+                {% elif message.level_tag == 'error' %}bg-red-50 text-red-800 border border-red-200
+                {% elif message.level_tag == 'warning' %}bg-yellow-50 text-yellow-800 border border-yellow-200
+                {% else %}bg-blue-50 text-blue-800 border border-blue-200{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <script>
+        // Auto-hide messages after 3 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+            const messagesContainer = document.getElementById('messages-container');
+            if (messagesContainer) {
+                setTimeout(function() {
+                    messagesContainer.style.transition = 'opacity 0.5s ease-out';
+                    messagesContainer.style.opacity = '0';
+                    setTimeout(function() {
+                        messagesContainer.style.display = 'none';
+                    }, 500);
+                }, 3000);
+            }
+        });
+    </script>
+    {% endif %}
+
+    {% block content%}
+
+    {% endblock content%}
+
+    {% include "scripts.html" %}
+
+</body>
+</html>

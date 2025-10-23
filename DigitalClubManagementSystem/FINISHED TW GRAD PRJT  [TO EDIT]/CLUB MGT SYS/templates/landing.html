@@ -1,0 +1,344 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="pt-8 lg:pt-32 bg-[url('https://pagedone.io/asset/uploads/1691055810.png')] bg-center bg-cover">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative text-center">
+      <div class="border border-indigo-600 p-1 w-60 mx-auto rounded-full flex items-center justify-between mb-4">
+        {% if request.user.is_authenticated %}
+          <span class="text-xs font-medium w-full ml-14 flex justify-between items-center text-gray-900">
+            Welcome &nbsp; {{ request.user.username}}
+          </span>
+          {% else %}
+          <span class="text-xs font-medium w-full text-gray-900">
+            Already have an account? Log in.
+          </span>
+          <a href="{% url 'login' %}" class="w-8 h-8 rounded-full flex justify-center items-center bg-indigo-600">
+              <svg width="17" height="16" viewBox="0 0 17 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                      d="M2.83398 8.00019L12.9081 8.00019M9.75991 11.778L13.0925 8.44541C13.3023 8.23553 13.4073 8.13059 13.4073 8.00019C13.4073 7.86979 13.3023 7.76485 13.0925 7.55497L9.75991 4.22241"
+                      stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+          </a>
+          {% endif %}
+      </div>
+
+      {% if request.user.is_authenticated %}
+        <!-- Authenticated User Section -->
+        {% if request.user.is_activity_center_staff %}
+          <!-- Supreme Admin Welcome Guide -->
+          <div class="bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 rounded-3xl p-8 mb-8 shadow-2xl border border-slate-700">
+            <div class="text-center mb-8">
+              <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-red-500 to-red-700 rounded-full mb-4 shadow-xl">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                </svg>
+              </div>
+              
+              <h1 class="text-3xl font-bold text-white mb-3">
+                Welcome, Supreme Admin
+              </h1>
+              <p class="text-lg text-blue-200 mb-6 max-w-2xl mx-auto">
+                You have full administrative control over the Activity Center Management System.
+              </p>
+            </div>
+
+            <!-- Administrative Functions Guide -->
+            <div class="bg-white/10 backdrop-blur-lg border border-white/20 rounded-xl p-6">
+              <h2 class="text-xl font-bold text-white mb-4 text-center">Administrative Functions</h2>
+              <p class="text-blue-200 text-sm text-center mb-6">Use the red navigation menu above to access these functions</p>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Admin Dashboard -->
+                <div class="bg-white/5 rounded-lg p-4 border border-white/10">
+                  <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                      <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                      </svg>
+                    </div>
+                    <div>
+                      <h3 class="text-white font-semibold text-sm">Admin Dashboard</h3>
+                      <p class="text-blue-200 text-xs">View system overview, statistics, and real-time activity monitoring</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Club Approvals -->
+                <div class="bg-white/5 rounded-lg p-4 border border-white/10">
+                  <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                      <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                      </svg>
+                    </div>
+                    <div>
+                      <h3 class="text-white font-semibold text-sm">Club Approvals</h3>
+                      <p class="text-blue-200 text-xs">Review and approve/reject new club registration applications</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Event Approvals -->
+                <div class="bg-white/5 rounded-lg p-4 border border-white/10">
+                  <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 bg-purple-500 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                      <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 002 2z"></path>
+                      </svg>
+                    </div>
+                    <div>
+                      <h3 class="text-white font-semibold text-sm">Event Approvals</h3>
+                      <p class="text-blue-200 text-xs">Authorize club events, manage scheduling, and resource allocation</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Membership Oversight -->
+                <div class="bg-white/5 rounded-lg p-4 border border-white/10">
+                  <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                      <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                      </svg>
+                    </div>
+                    <div>
+                      <h3 class="text-white font-semibold text-sm">Membership Oversight</h3>
+                      <p class="text-blue-200 text-xs">Process student membership requests and manage club enrollments</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Analytics & Reports -->
+                <div class="bg-white/5 rounded-lg p-4 border border-white/10">
+                  <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 bg-cyan-500 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                      <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                      </svg>
+                    </div>
+                    <div>
+                      <h3 class="text-white font-semibold text-sm">Analytics & Reports</h3>
+                      <p class="text-blue-200 text-xs">Generate system reports, view trends, and analyze performance data</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- System Administration -->
+                <div class="bg-white/5 rounded-lg p-4 border border-white/10">
+                  <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 bg-pink-500 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                      <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                      </svg>
+                    </div>
+                    <div>
+                      <h3 class="text-white font-semibold text-sm">System Administration</h3>
+                      <p class="text-blue-200 text-xs">Manage users, configure permissions, and maintain system settings</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% elif request.user.is_club_leader %}
+          <!-- Club Leader Dashboard -->
+          <h1 class="max-w-2xl mx-auto text-center font-manrope font-bold text-4xl text-gray-900 mb-5 md:text-5xl leading-[50px]">
+            Manage Your
+            <span class="text-indigo-600">Club Leadership</span>
+          </h1>
+          <p class="max-w-sm mx-auto text-center text-base font-normal leading-7 text-gray-500 mb-9">
+              Lead your club to success with our management tools.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center mb-14">
+            <a href="{% url 'leads:club_leader_dashboard' %}"
+                class="inline-flex items-center justify-center py-3 px-7 text-base font-semibold text-center text-white rounded-full bg-indigo-600 shadow-xs hover:bg-indigo-700 transition-all duration-500">
+                My Club Dashboard
+                <svg class="ml-2" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M7.5 15L11.0858 11.4142C11.7525 10.7475 12.0858 10.4142 12.0858 10C12.0858 9.58579 11.7525 9.25245 11.0858 8.58579L7.5 5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </a>
+            <a href="{% url 'leads:club_directory' %}"
+                class="inline-flex items-center justify-center py-3 px-7 text-base font-semibold text-center text-indigo-600 border border-indigo-600 rounded-full hover:bg-indigo-50 transition-all duration-500">
+                Browse Clubs
+            </a>
+          </div>
+        {% else %}
+          <!-- Student Dashboard -->
+          <h1 class="max-w-2xl mx-auto text-center font-manrope font-bold text-4xl text-gray-900 mb-5 md:text-5xl leading-[50px]">
+            Welcome to Your
+            <span class="text-indigo-600">Club Experience</span>
+          </h1>
+  <p class="max-w-sm mx-auto text-center text-base font-normal leading-7 text-gray-500 mb-9">
+              Discover clubs, join communities, and participate in amazing events.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center mb-14">
+            <a href="{% url 'leads:student_dashboard' %}"
+                class="inline-flex items-center justify-center py-3 px-7 text-base font-semibold text-center text-white rounded-full bg-indigo-600 shadow-xs hover:bg-indigo-700 transition-all duration-500">
+                My Dashboard
+      <svg class="ml-2" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M7.5 15L11.0858 11.4142C11.7525 10.7475 12.0858 10.4142 12.0858 10C12.0858 9.58579 11.7525 9.25245 11.0858 8.58579L7.5 5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+  </a>
+            <a href="{% url 'leads:club_directory' %}"
+                class="inline-flex items-center justify-center py-3 px-7 text-base font-semibold text-center text-indigo-600 border border-indigo-600 rounded-full hover:bg-indigo-50 transition-all duration-500">
+                Browse Clubs
+            </a>
+          </div>
+        {% endif %}
+      {% else %}
+        <!-- Unauthenticated User Section -->
+        <h1 class="max-w-2xl mx-auto text-center font-manrope font-bold text-4xl text-gray-900 mb-5 md:text-5xl leading-[50px]">
+            Discover Amazing
+            <span class="text-indigo-600">Student Clubs</span>
+      </h1>
+        <p class="max-w-lg mx-auto text-center text-base font-normal leading-7 text-gray-500 mb-9">
+            Join vibrant communities, make lasting friendships, and participate in exciting events. 
+            Your university experience starts here!
+        </p>
+        
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-4 justify-center mb-16">
+          <a href="{% url 'student_signup' %}"
+              class="inline-flex items-center justify-center py-3 px-7 text-base font-semibold text-center text-white rounded-full bg-indigo-600 shadow-xs hover:bg-indigo-700 transition-all duration-500">
+              Join as Student
+          <svg class="ml-2" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M7.5 15L11.0858 11.4142C11.7525 10.7475 12.0858 10.4142 12.0858 10C12.0858 9.58579 11.7525 9.25245 11.0858 8.58579L7.5 5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+      </a>
+          <a href="{% url 'leads:public_club_directory' %}"
+              class="inline-flex items-center justify-center py-3 px-7 text-base font-semibold text-center text-indigo-600 border border-indigo-600 rounded-full hover:bg-indigo-50 transition-all duration-500">
+              Browse Clubs
+          </a>
+        </div>
+
+        <!-- Featured Clubs Section -->
+        {% if featured_clubs %}
+        <div class="mt-16">
+          <h2 class="text-2xl font-bold text-gray-900 mb-8">Featured Clubs</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+            {% for club in featured_clubs %}
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+              {% if club.logo %}
+                <div class="h-48 bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+                  <img src="{{ club.logo.url }}" alt="{{ club.name }}" class="h-32 w-32 object-contain">
+                </div>
+              {% else %}
+                <div class="h-48 bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+                  <div class="text-white text-4xl font-bold">{{ club.name|first }}</div>
+                </div>
+              {% endif %}
+              
+              <div class="p-6">
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">{{ club.name }}</h3>
+                <p class="text-gray-600 text-sm mb-4 line-clamp-3">{{ club.description|truncatewords:20 }}</p>
+                
+                <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                  <span class="flex items-center">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    {{ club.member_count }} members
+                  </span>
+                  <span class="flex items-center">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 002 2z"></path>
+                    </svg>
+                    {{ club.upcoming_events_count }} events
+                  </span>
+                </div>
+                
+                <a href="{% url 'leads:public_club_detail' club.pk %}" 
+                   class="block w-full text-center bg-indigo-600 text-white py-2 px-4 rounded-lg hover:bg-indigo-700 transition-colors">
+                  Learn More
+                </a>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          
+          <div class="mt-8">
+            <a href="{% url 'leads:public_club_directory' %}" 
+               class="text-indigo-600 hover:text-indigo-800 font-medium">
+              View All Clubs →
+            </a>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Upcoming Events Preview Section -->
+        {% if upcoming_events %}
+        <div class="mt-16">
+          <h2 class="text-2xl font-bold text-gray-900 mb-8">Upcoming Events</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+            {% for event in upcoming_events %}
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+              <!-- Event Image -->
+              <div class="relative h-48 bg-gradient-to-br from-blue-500 to-purple-600 overflow-hidden">
+                {% if event.event_image %}
+                  <img src="{{ event.event_image.url }}" alt="{{ event.title }}" class="w-full h-full object-cover">
+                {% else %}
+                  <div class="w-full h-full flex items-center justify-center">
+                    <svg class="w-16 h-16 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 002 2z"></path>
+                    </svg>
+                  </div>
+                {% endif %}
+                
+                <!-- Club Badge -->
+                <div class="absolute top-3 left-3">
+                  <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-white/90 text-gray-800">
+                    {{ event.club.name }}
+                  </span>
+                </div>
+              </div>
+              
+              <div class="p-6">
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">{{ event.title }}</h3>
+                <p class="text-gray-600 text-sm mb-4 line-clamp-3">{{ event.description|truncatewords:15 }}</p>
+                
+                <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                  <span class="flex items-center">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 002 2z"></path>
+                    </svg>
+                    {{ event.date_time|date:"M d" }}
+                  </span>
+                  {% if event.capacity %}
+                  <span class="flex items-center">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    {{ event.registration_count }}/{{ event.capacity }}
+                  </span>
+                  {% endif %}
+                </div>
+                
+                <a href="{% url 'login' %}?next={% url 'leads:public_event_detail' event.pk %}" 
+                   class="block w-full text-center bg-indigo-600 text-white py-2 px-4 rounded-lg hover:bg-indigo-700 transition-colors">
+                  Login to View Details
+                </a>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          
+          <div class="mt-8 text-center">
+            {% if total_public_events > upcoming_events|length %}
+              <p class="text-gray-600 mb-4">
+                Showing {{ upcoming_events|length }} of {{ total_public_events }} upcoming events
+              </p>
+            {% endif %}
+            <a href="{% url 'leads:public_events' %}" 
+               class="text-indigo-600 hover:text-indigo-800 font-medium">
+              View All Events →
+            </a>
+          </div>
+        </div>
+        {% endif %}
+      {% endif %}
+
+  </div>
+</section>
+  
+{% endblock content %}

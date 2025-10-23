@@ -1,0 +1,355 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="text-gray-600 body-font">
+    <div class="container px-5 py-24 mx-auto">
+        <!-- Header Section -->
+        <div class="border-b border-gray-200 py-6 mb-8 w-full">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center">
+                <div class="mb-4 lg:mb-0">
+                    <h1 class="text-gray-800 text-4xl font-bold mb-2">
+                        Welcome, {{ request.user.get_full_name|default:request.user.username }}!
+                    </h1>
+                    <p class="text-gray-600 text-lg">Your Personal Club Dashboard</p>
+                    <p class="text-gray-500 text-sm mt-1">
+                        Showing content from your approved club memberships only
+                    </p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <a href="{% url 'leads:club_directory' %}" 
+                       class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition-colors flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        Discover Clubs
+                    </a>
+                    <a href="{% url 'leads:event_calendar' %}" 
+                       class="bg-green-500 text-white px-6 py-2 rounded-lg hover:bg-green-600 transition-colors flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 002 2z"></path>
+                        </svg>
+                        My Events
+                    </a>
+                    <a href="{% url 'leads:support_ticket_create' %}" 
+                       class="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600 transition-colors flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192L5.636 18.364M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                        Get Help
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Discovery Banner -->
+        {% if approved_memberships_count == 0 %}
+        <div class="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl p-6 mb-8 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold mb-2">Ready to Join Your First Club?</h2>
+                    <p class="text-indigo-100">Discover {{ total_available_clubs }} amazing clubs waiting for you!</p>
+                </div>
+                <a href="{% url 'leads:club_directory' %}" 
+                   class="bg-white text-indigo-600 px-6 py-3 rounded-lg hover:bg-gray-100 transition-colors font-medium">
+                    Explore Clubs
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-blue-100">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">My Clubs</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ approved_memberships_count }}</p>
+                        <p class="text-xs text-gray-500">Approved memberships</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-yellow-100">
+                        <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Pending Requests</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ pending_requests_count }}</p>
+                        <p class="text-xs text-gray-500">Awaiting approval</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-green-100">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">My Events</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ upcoming_events.count }}</p>
+                        <p class="text-xs text-gray-500">From my clubs</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-purple-100">
+                        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Available Clubs</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ total_available_clubs }}</p>
+                        <p class="text-xs text-gray-500">Ready to join</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- My Clubs Section -->
+            <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-900">My Active Clubs</h2>
+                        <p class="text-sm text-gray-500">Clubs where you're an approved member</p>
+                    </div>
+                    <a href="{% url 'leads:club_directory' %}" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">
+                        Find More →
+                    </a>
+                </div>
+
+                {% if club_memberships %}
+                    <div class="space-y-4">
+                        {% for membership in club_memberships %}
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    {% if membership.club.logo %}
+                                        <img src="{{ membership.club.logo.url }}" alt="{{ membership.club.name }}" class="w-12 h-12 rounded-full object-cover">
+                                    {% else %}
+                                        <div class="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center">
+                                            <span class="text-indigo-600 font-bold text-lg">{{ membership.club.name|first }}</span>
+                                        </div>
+                                    {% endif %}
+                                    <div class="ml-4">
+                                        <h3 class="font-semibold text-gray-900">{{ membership.club.name }}</h3>
+                                        <p class="text-sm text-gray-600">Joined {{ membership.joined_date|date:"M d, Y" }}</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col items-end">
+                                    <span class="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full mb-2 flex items-center">
+                                        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        Active Member
+                                    </span>
+                                    <a href="{% url 'leads:club_detail' membership.club.pk %}" 
+                                       class="text-indigo-600 hover:text-indigo-800 text-sm">View Club</a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-8">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                        </svg>
+                        <h3 class="mt-2 text-sm font-medium text-gray-900">No approved club memberships yet</h3>
+                        <p class="mt-1 text-sm text-gray-500">Start by browsing and requesting to join clubs that interest you.</p>
+                        <div class="mt-6">
+                            <a href="{% url 'leads:club_directory' %}" 
+                               class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                </svg>
+                                Discover Clubs
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Membership Requests Section -->
+            <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
+                <div class="mb-6">
+                    <h2 class="text-xl font-bold text-gray-900">Membership Requests</h2>
+                    <p class="text-sm text-gray-500">Track your club application status</p>
+                </div>
+
+                {% if membership_requests %}
+                    <div class="space-y-4">
+                        {% for request in membership_requests %}
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-semibold text-gray-900">{{ request.club.name }}</h3>
+                                    <p class="text-sm text-gray-600">Requested {{ request.request_date|date:"M d, Y" }}</p>
+                                    {% if request.message %}
+                                        <p class="text-sm text-gray-500 mt-1">{{ request.message|truncatewords:15 }}</p>
+                                    {% endif %}
+                                </div>
+                                <div class="text-right">
+                                    {% if request.status == 'pending' %}
+                                        <span class="text-xs text-yellow-600 bg-yellow-100 px-2 py-1 rounded-full flex items-center">
+                                            <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
+                                            </svg>
+                                            Pending
+                                        </span>
+                                    {% elif request.status == 'approved' %}
+                                        <span class="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full flex items-center">
+                                            <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                            </svg>
+                                            Approved
+                                        </span>
+                                    {% elif request.status == 'rejected' %}
+                                        <span class="text-xs text-red-600 bg-red-100 px-2 py-1 rounded-full flex items-center">
+                                            <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                                            </svg>
+                                            Rejected
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-8">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <h3 class="mt-2 text-sm font-medium text-gray-900">No membership requests yet</h3>
+                        <p class="mt-1 text-sm text-gray-500">Start by requesting to join clubs you're interested in.</p>
+                        <div class="mt-4">
+                            <a href="{% url 'leads:club_directory' %}" 
+                               class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">
+                                Browse Available Clubs →
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Upcoming Events Section -->
+        {% if upcoming_events %}
+        <div class="mt-8 bg-white rounded-xl shadow-lg p-6 border border-gray-100">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-900">Upcoming Events</h2>
+                    <p class="text-sm text-gray-500">Events from your approved club memberships</p>
+                </div>
+                <a href="{% url 'leads:event_calendar' %}" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">
+                    View All My Events →
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for event in upcoming_events %}
+                <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                    <div class="flex items-start justify-between mb-3">
+                        <div>
+                            <h3 class="font-semibold text-gray-900">{{ event.title }}</h3>
+                            <p class="text-sm text-indigo-600">{{ event.club.name }}</p>
+                        </div>
+                        <span class="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full">{{ event.status|title }}</span>
+                    </div>
+                    
+                    <div class="space-y-2 text-sm text-gray-600">
+                        <div class="flex items-center">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 002 2z"></path>
+                            </svg>
+                            {{ event.date_time|date:"M d, Y g:i A" }}
+                        </div>
+                        <div class="flex items-center">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                            {{ event.location }}
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <a href="{% url 'leads:event_detail' event.pk %}" 
+                           class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">
+                            View Details →
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="mt-8 bg-gray-50 rounded-xl p-8 text-center">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 002 2z"></path>
+            </svg>
+            <h3 class="mt-2 text-lg font-medium text-gray-900">No upcoming events</h3>
+            <p class="mt-1 text-gray-500">Join clubs to see their events and activities here.</p>
+        </div>
+        {% endif %}
+
+        <!-- Recent Announcements Section -->
+        {% if recent_announcements %}
+        <div class="mt-8 bg-white rounded-xl shadow-lg p-6 border border-gray-100">
+            <div class="mb-6">
+                <h2 class="text-xl font-bold text-gray-900">Recent Announcements</h2>
+                <p class="text-sm text-gray-500">Latest updates from your clubs</p>
+            </div>
+
+            <div class="space-y-4">
+                {% for announcement in recent_announcements %}
+                <div class="border-l-4 border-indigo-500 bg-indigo-50 p-4 rounded-r-lg">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center">
+                                <h3 class="font-semibold text-gray-900">{{ announcement.title }}</h3>
+                                {% if announcement.is_urgent %}
+                                    <span class="ml-2 text-xs text-red-600 bg-red-100 px-2 py-1 rounded-full">Urgent</span>
+                                {% endif %}
+                            </div>
+                            <p class="text-sm text-indigo-600 mb-2">{{ announcement.club.name }}</p>
+                            <p class="text-sm text-gray-700">{{ announcement.content|truncatewords:30 }}</p>
+                        </div>
+                        <div class="text-right text-xs text-gray-500">
+                            {{ announcement.created_date|date:"M d" }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="mt-8 bg-gray-50 rounded-xl p-8 text-center">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path>
+            </svg>
+            <h3 class="mt-2 text-lg font-medium text-gray-900">No announcements yet</h3>
+            <p class="mt-1 text-gray-500">Join clubs to receive their announcements and updates.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock content %} 

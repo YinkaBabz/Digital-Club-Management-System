@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="min-h-screen bg-gradient-to-br from-red-50 to-orange-50">
+    <div class="max-w-4xl mx-auto px-6 py-12">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-red-800 via-red-700 to-orange-700 rounded-2xl p-8 mb-8 shadow-2xl">
+            <div class="flex items-center">
+                <div class="bg-white/10 backdrop-blur-sm rounded-full p-4 mr-6">
+                    <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-4xl font-bold text-white mb-2">Remove Member</h1>
+                    <p class="text-red-200 text-lg">Remove member from club</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Warning Alert -->
+        <div class="bg-red-50 border border-red-200 rounded-xl p-6 mb-8">
+            <div class="flex items-center">
+                <svg class="w-6 h-6 text-red-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                </svg>
+                <div>
+                    <h3 class="text-red-800 font-semibold">Warning: This action cannot be undone</h3>
+                    <p class="text-red-700 text-sm mt-1">Removing this member will permanently delete their membership record. They will need to reapply if they wish to rejoin.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Member Info Card -->
+        <div class="bg-white/90 backdrop-blur-sm rounded-xl p-6 shadow-lg border border-red-200 mb-8">
+            <div class="flex items-center">
+                <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mr-4">
+                    <span class="text-red-600 font-bold text-xl">
+                        {{ member.user.first_name|first|default:member.user.username|first }}{{ member.user.last_name|first }}
+                    </span>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-gray-900">{{ member.user.get_full_name|default:member.user.username }}</h3>
+                    <p class="text-gray-600">{{ member.user.email }}</p>
+                    <div class="flex items-center mt-2 text-sm text-gray-500">
+                        <span class="mr-4">🏛️ Club: {{ club.name }}</span>
+                        <span class="mr-4">📅 Joined: {{ member.joined_date|date:"M d, Y" }}</span>
+                        <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">{{ member.status|title }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Removal Form -->
+        <div class="bg-white/90 backdrop-blur-sm rounded-xl shadow-lg border border-red-200">
+            <div class="p-6 border-b border-gray-200">
+                <h3 class="text-xl font-bold text-gray-900">Confirm Member Removal</h3>
+                <p class="text-gray-600 mt-1">Please provide a reason for removing this member</p>
+            </div>
+
+            <form method="post" class="p-6">
+                {% csrf_token %}
+                
+                <div class="space-y-6">
+                    <!-- Reason Field -->
+                    <div>
+                        <label for="{{ form.reason.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            Reason for Removal <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.reason }}
+                        {% if form.reason.errors %}
+                            <div class="text-red-600 text-sm mt-1">
+                                {{ form.reason.errors.0 }}
+                            </div>
+                        {% endif %}
+                        <p class="text-xs text-gray-500 mt-1">{{ form.reason.help_text }}</p>
+                    </div>
+
+                    <!-- Notification Checkbox -->
+                    <div class="flex items-start">
+                        {{ form.notify_member }}
+                        <div class="ml-2">
+                            <label for="{{ form.notify_member.id_for_label }}" class="text-sm text-gray-700">
+                                {{ form.notify_member.label }}
+                            </label>
+                            <p class="text-xs text-gray-500">The member will receive an email explaining their removal from the club.</p>
+                        </div>
+                    </div>
+
+                    <!-- Consequences Notice -->
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                        <h4 class="text-yellow-800 font-semibold text-sm mb-2">What happens when you remove this member:</h4>
+                        <ul class="text-yellow-700 text-xs space-y-1">
+                            <li>• Their membership record will be permanently deleted</li>
+                            <li>• They will lose access to club-exclusive events</li>
+                            <li>• Event registrations for club events will be cancelled</li>
+                            <li>• They can reapply for membership in the future</li>
+                            <li>• Club leaders will be notified of this action</li>
+                        </ul>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="flex items-center justify-between pt-6 border-t border-gray-200">
+                        <a href="{% url 'leads:club_members_only' club_id=club.id %}" 
+                           class="px-4 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+                            Cancel
+                        </a>
+                        
+                        <button type="submit" 
+                                class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                                onclick="return confirm('Are you sure you want to remove {{ member.user.get_full_name|default:member.user.username }} from {{ club.name }}? This action cannot be undone.')">
+                            <svg class="w-4 h-4 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                            Remove Member
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Authority Notice -->
+        <div class="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div class="flex items-center">
+                <svg class="w-5 h-5 text-blue-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span class="text-blue-800 font-medium text-sm">Club Leader Authority</span>
+            </div>
+            <p class="text-blue-700 text-xs mt-2">
+                As a club leader, you have the authority to manage membership. Please use this responsibly and ensure 
+                any removal decisions align with club policies and guidelines.
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock content %} 

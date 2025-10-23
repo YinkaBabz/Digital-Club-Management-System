@@ -1,0 +1,25 @@
+Django==5.1.4
+psycopg2-binary==2.9.9
+# Alternative for MySQL: mysqlclient==2.2.0
+Pillow==10.1.0
+django-crispy-forms==2.1
+crispy-tailwind==0.5.0
+whitenoise==6.6.0
+gunicorn==21.2.0
+python-decouple==3.8
+django-environ==0.11.2
+django-cors-headers==4.3.1
+django-extensions==3.2.3
+python-dotenv==1.0.0
+
+# Security and Performance
+django-ratelimit==4.1.0
+django-csp==3.7
+django-security==0.20.0
+
+# Development tools (optional for production)
+# django-debug-toolbar==4.2.0
+
+# pip install all above reuqirements as requested
+# in terminal for SECRET KEY read ;
+# export READ_DOT_ENV_FILE=True

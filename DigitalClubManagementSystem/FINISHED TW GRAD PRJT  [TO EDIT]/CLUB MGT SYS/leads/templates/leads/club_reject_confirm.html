@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="text-gray-600 body-font">
+    <div class="container px-5 py-24 mx-auto">
+        <div class="max-w-2xl mx-auto">
+            <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+                <div class="bg-red-50 px-6 py-4 border-b border-red-200">
+                    <h1 class="text-2xl font-bold text-red-800 flex items-center">
+                        <svg class="w-8 h-8 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Reject Club Application
+                    </h1>
+                </div>
+                
+                <div class="p-6">
+                    <div class="mb-6">
+                        <h2 class="text-xl font-semibold text-gray-800 mb-4">Club Details</h2>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Club Name</label>
+                                <p class="text-gray-900 font-semibold">{{ club.name }}</p>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Created By</label>
+                                <p class="text-gray-900">{{ club.created_by.get_full_name|default:club.created_by.username }}</p>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Contact Email</label>
+                                <p class="text-gray-900">{{ club.contact_email }}</p>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Contact Phone</label>
+                                <p class="text-gray-900">{{ club.contact_phone|default:"Not provided" }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                            <p class="text-gray-900 bg-gray-50 p-3 rounded">{{ club.description }}</p>
+                        </div>
+                        
+                        {% if club.mission_statement %}
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Mission Statement</label>
+                            <p class="text-gray-900 bg-gray-50 p-3 rounded">{{ club.mission_statement }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+                        <div class="flex items-start">
+                            <svg class="w-5 h-5 text-red-600 mt-0.5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                            </svg>
+                            <div>
+                                <h3 class="text-red-800 font-medium">Rejection Confirmation</h3>
+                                <p class="text-red-700 text-sm mt-1">
+                                    Are you sure you want to reject this club application? This action will:
+                                </p>
+                                <ul class="text-red-700 text-sm mt-2 list-disc list-inside">
+                                    <li>Permanently reject the club application</li>
+                                    <li>Send a rejection email to the club creator</li>
+                                    <li>Remove the application from pending list</li>
+                                    <li>Prevent the club from being created</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-6">
+                            <label for="rejection_reason" class="block text-sm font-medium text-gray-700 mb-2">
+                                Reason for Rejection <span class="text-red-500">*</span>
+                            </label>
+                            <textarea 
+                                id="rejection_reason" 
+                                name="rejection_reason" 
+                                rows="4" 
+                                required
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                                placeholder="Please provide a detailed reason for rejecting this club application. This will be sent to the applicant."
+                            ></textarea>
+                            <p class="text-sm text-gray-500 mt-1">
+                                This reason will be included in the rejection email sent to the club creator.
+                            </p>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <a href="{% url 'leads:lead_list' %}" 
+                               class="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600 transition-colors">
+                                Cancel
+                            </a>
+                            
+                            <button type="submit" 
+                                    class="bg-red-600 text-white px-8 py-2 rounded-lg hover:bg-red-700 transition-colors font-semibold">
+                                Reject Club
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock content %} 

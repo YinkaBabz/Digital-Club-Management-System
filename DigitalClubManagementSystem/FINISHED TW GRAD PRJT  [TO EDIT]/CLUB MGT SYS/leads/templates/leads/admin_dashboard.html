@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if request.user.is_supreme_admin or request.user.is_superuser %}
+<!-- Supreme Admin Dashboard - Full Authority -->
+<section class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header Section -->
+        <div class="bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 rounded-2xl p-8 mb-8 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="bg-white/10 backdrop-blur-sm rounded-full p-4 mr-6">
+                        <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-4xl font-bold text-white mb-2">Supreme Administration</h1>
+                        <p class="text-blue-200 text-lg">Activity Center Command Center</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div class="text-3xl font-bold text-red-400 mb-1">{{ request.user.first_name|default:request.user.username }}</div>
+                    <div class="text-blue-200">Supreme Administrator</div>
+                    <div class="text-sm text-blue-300 mt-2">Last Login: {{ request.user.last_login|date:"M d, Y H:i" }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Supreme Admin Control Panel -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Club Approval Authority -->
+            <a href="{% url 'leads:club_approval_list' %}" class="group block">
+                <div class="bg-white/90 backdrop-blur-sm border border-red-200 p-6 rounded-xl shadow-lg hover:shadow-xl hover:bg-red-50 transition-all duration-300">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-red-100 p-3 rounded-xl group-hover:bg-red-200 transition-colors">
+                            <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <h3 class="text-lg font-semibold text-slate-800">Club Approval Authority</h3>
+                            <p class="text-sm text-slate-600">Supreme approval power for club applications</p>
+                            <p class="text-xs text-red-600 font-medium mt-1">EXCLUSIVE ACCESS</p>
+                        </div>
+                    </div>
+                </div>
+            </a>
+            
+            <!-- Event Approval Authority -->
+            <a href="{% url 'leads:event_approval_list' %}" class="group block">
+                <div class="bg-white/90 backdrop-blur-sm border border-red-200 p-6 rounded-xl shadow-lg hover:shadow-xl hover:bg-red-50 transition-all duration-300">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-red-100 p-3 rounded-xl group-hover:bg-red-200 transition-colors">
+                            <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <h3 class="text-lg font-semibold text-slate-800">Event Authorization</h3>
+                            <p class="text-sm text-slate-600">Supreme approval power for events</p>
+                            <p class="text-xs text-red-600 font-medium mt-1">EXCLUSIVE ACCESS</p>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Membership Request Authority -->
+            <a href="{% url 'leads:membership_request_list' %}" class="group block">
+                <div class="bg-white/90 backdrop-blur-sm border border-red-200 p-6 rounded-xl shadow-lg hover:shadow-xl hover:bg-red-50 transition-all duration-300">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-red-100 p-3 rounded-xl group-hover:bg-red-200 transition-colors">
+                            <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <h3 class="text-lg font-semibold text-slate-800">Membership Authority</h3>
+                            <p class="text-sm text-slate-600">Supreme approval power for memberships</p>
+                            <p class="text-xs text-red-600 font-medium mt-1">EXCLUSIVE ACCESS</p>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Create Club Leader -->
+            <a href="{% url 'leads:club_leader_create' %}" class="group block">
+                <div class="bg-white/90 backdrop-blur-sm border border-green-200 p-6 rounded-xl shadow-lg hover:shadow-xl hover:bg-green-50 transition-all duration-300">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-green-100 p-3 rounded-xl group-hover:bg-green-200 transition-colors">
+                            <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <h3 class="text-lg font-semibold text-slate-800">Create Club Leader</h3>
+                            <p class="text-sm text-slate-600">Add new club leaders with auto-generated credentials</p>
+                            <p class="text-xs text-green-600 font-medium mt-1">SECURE PASSWORD GENERATION</p>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Manage Clubs -->
+            <a href="{% url 'leads:lead_list' %}" class="group block">
+                <div class="bg-white/90 backdrop-blur-sm border border-indigo-200 p-6 rounded-xl shadow-lg hover:shadow-xl hover:bg-indigo-50 transition-all duration-300">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-indigo-100 p-3 rounded-xl group-hover:bg-indigo-200 transition-colors">
+                            <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-6m-2-5h6m-6 0V9m0 6h-6m6-6h-6V5m6 4V9"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <h3 class="text-lg font-semibold text-slate-800">Manage Clubs</h3>
+                            <p class="text-sm text-slate-600">View all clubs and create new ones</p>
+                            <p class="text-xs text-indigo-600 font-medium mt-1">FULL CLUB MANAGEMENT</p>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- System Reports -->
+            <a href="{% url 'leads:system_reports' %}" class="group block">
+                <div class="bg-white/90 backdrop-blur-sm border border-blue-200 p-6 rounded-xl shadow-lg hover:shadow-xl hover:bg-blue-50 transition-all duration-300">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-blue-100 p-3 rounded-xl group-hover:bg-blue-200 transition-colors">
+                            <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <h3 class="text-lg font-semibold text-slate-800">System Analytics</h3>
+                            <p class="text-sm text-slate-600">Comprehensive system reports</p>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- User Management -->
+            <a href="{% url 'leads:user_management' %}" class="group block">
+                <div class="bg-white/90 backdrop-blur-sm border border-purple-200 p-6 rounded-xl shadow-lg hover:shadow-xl hover:bg-purple-50 transition-all duration-300">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-purple-100 p-3 rounded-xl group-hover:bg-purple-200 transition-colors">
+                            <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <h3 class="text-lg font-semibold text-slate-800">User Management</h3>
+                            <p class="text-sm text-slate-600">Manage all system users</p>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Django Admin -->
+            <a href="/admin/" class="group block">
+                <div class="bg-white/90 backdrop-blur-sm border border-gray-200 p-6 rounded-xl shadow-lg hover:shadow-xl hover:bg-gray-50 transition-all duration-300">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-gray-100 p-3 rounded-xl group-hover:bg-gray-200 transition-colors">
+                            <svg class="w-8 h-8 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <h3 class="text-lg font-semibold text-slate-800">Core System Admin</h3>
+                            <p class="text-sm text-slate-600">Database administration</p>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+{% else %}
+<!-- Fallback for unauthorized users -->
+<section class="text-gray-600 body-font">
+    <div class="container px-5 py-24 mx-auto">
+        <div class="text-center">
+            <h1 class="text-3xl font-bold text-gray-900 mb-4">Access Restricted</h1>
+            <p class="text-gray-600">You don't have permission to access this dashboard.</p>
+            <p class="text-sm text-gray-500 mt-2">Please contact the Supreme Administrator for access.</p>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock content %} 

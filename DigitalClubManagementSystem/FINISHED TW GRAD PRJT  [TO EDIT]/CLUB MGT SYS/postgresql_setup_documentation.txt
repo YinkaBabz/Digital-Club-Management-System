@@ -1,0 +1,97 @@
+PostgreSQL Setup Documentation
+============================
+
+1. Initial Installation and Cleanup
+-----------------------------------------
+# Stop existing PostgreSQL services
+brew services stop postgresql@14
+brew services stop postgresql@17
+
+# Uninstall existing PostgreSQL
+brew uninstall postgresql@14 postgresql@17
+
+# Clean up PostgreSQL directories
+rm -rf /opt/homebrew/var/postgresql*
+rm -rf ~/.postgres
+
+2. Fresh Installation
+-------------------
+# Install PostgreSQL 17
+brew install postgresql@17
+
+# Create and initialize PostgreSQL directory
+rm -rf /opt/homebrew/var/postgresql@17  # Ensure clean state
+mkdir -p /opt/homebrew/var/postgresql@17
+initdb -D /opt/homebrew/var/postgresql@17
+
+3. Path Configuration
+-------------------
+# Add to ~/.zshrc (BEFORE conda initialize block):
+export PATH="/opt/homebrew/opt/postgresql@17/bin:$PATH"
+export PGDATA="/opt/homebrew/var/postgresql@17"
+
+# Reload configuration
+source ~/.zshrc
+
+4. Service Management
+-------------------
+# Start PostgreSQL service
+brew services start postgresql@17
+
+# Verify service status
+brew services list
+# Should show: postgresql@17 started
+
+5. Database and User Setup
+------------------
+# Create database
+createdb djcrm
+
+# Create admin superuser
+psql postgres -c "CREATE USER admin WITH PASSWORD 'admin' SUPERUSER;"
+psql postgres -c "ALTER USER admin WITH CREATEDB;"
+psql postgres -c "ALTER USER admin WITH LOGIN;"
+psql postgres -c "GRANT ALL PRIVILEGES ON DATABASE djcrm TO admin;"
+
+6. Django Integration Settings
+---------------------------
+# Add to Django settings.py:
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'djcrm',
+        'USER': 'admin',
+        'PASSWORD': 'admin',
+        'HOST': 'localhost',
+        'PORT': '5432',
+    }
+}
+
+7. Verification Commands
+---------------------
+# Test database connection
+psql -U admin -d djcrm
+
+# Useful psql commands:
+\l      # List databases
+\dt     # List tables
+\du     # List users
+\q      # Quit psql
+
+8. Service Management Commands
+---------------------------
+brew services start postgresql@17    # Start service
+brew services stop postgresql@17     # Stop service
+brew services restart postgresql@17  # Restart service
+brew services list                  # Check status
+
+Notes:
+-----
+- PostgreSQL Version: 17
+- System: macOS with Apple Silicon (M1/M2)
+- Package Manager: Homebrew
+- Default superuser: admin/admin (change for production)
+- Database name: djcrm
+
+WARNING: The admin/admin credentials are for development only. 
+Use strong credentials in production environments. 

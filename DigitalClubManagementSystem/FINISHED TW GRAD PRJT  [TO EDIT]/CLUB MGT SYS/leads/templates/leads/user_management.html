@@ -1,0 +1,673 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% csrf_token %}
+<section class="min-h-screen bg-gradient-to-br from-slate-50 to-purple-50">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header Section -->
+        <div class="bg-gradient-to-r from-slate-900 via-purple-900 to-indigo-900 rounded-2xl p-8 mb-8 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="bg-white/10 backdrop-blur-sm rounded-full p-4 mr-6">
+                        <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-4xl font-bold text-white mb-2">User Management Center</h1>
+                        <p class="text-purple-200 text-lg">Supreme Admin Authority - System User Control</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div class="bg-red-50 border border-red-200 px-4 py-2 rounded-lg mb-2">
+                        <span class="text-red-600 text-sm font-medium">SUPREME ADMIN EXCLUSIVE</span>
+                    </div>
+                    <div class="text-purple-200">Total Users: {{ total_users }}</div>
+                    <div class="text-sm text-purple-300 mt-1">Last Updated: {{ "now"|date:"M d, Y H:i" }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white/90 backdrop-blur-sm border border-slate-200 p-6 rounded-xl shadow-lg">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-2xl font-bold text-slate-800 mb-1">{{ total_users }}</div>
+                        <div class="text-slate-600 font-medium">Total Users</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-blue-500 to-cyan-600 p-3 rounded-xl">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white/90 backdrop-blur-sm border border-red-100 p-6 rounded-xl shadow-lg">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-2xl font-bold text-slate-800 mb-1">{{ admin_count }}</div>
+                        <div class="text-slate-600 font-medium">Admins</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-red-500 to-pink-600 p-3 rounded-xl">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white/90 backdrop-blur-sm border border-green-100 p-6 rounded-xl shadow-lg">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-2xl font-bold text-slate-800 mb-1">{{ leader_count }}</div>
+                        <div class="text-slate-600 font-medium">Club Leaders</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-green-500 to-emerald-600 p-3 rounded-xl">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white/90 backdrop-blur-sm border border-blue-100 p-6 rounded-xl shadow-lg">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-2xl font-bold text-slate-800 mb-1">{{ student_count }}</div>
+                        <div class="text-slate-600 font-medium">Students</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-blue-500 to-indigo-600 p-3 rounded-xl">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filter Section -->
+        <div class="bg-white/90 backdrop-blur-sm border border-slate-200 rounded-xl shadow-lg p-6 mb-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div class="flex items-center">
+                    <h3 class="text-xl font-semibold text-slate-800 mr-4">User Directory</h3>
+                    <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm font-medium">Live Data</span>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <!-- Search Form -->
+                    <form method="get" class="flex gap-2">
+                        <input type="text" name="search" value="{{ search_query }}" 
+                               placeholder="Search users..." 
+                               class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        
+                        <!-- Role Filter -->
+                        <select name="role" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                            <option value="">All Roles</option>
+                            <option value="staff" {% if role_filter == 'staff' %}selected{% endif %}>Admin</option>
+                            <option value="leaders" {% if role_filter == 'leaders' %}selected{% endif %}>Club Leader</option>
+                            <option value="students" {% if role_filter == 'students' %}selected{% endif %}>Student</option>
+                        </select>
+                        
+                        <button type="submit" class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
+                            <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                            Search
+                        </button>
+                        
+                        {% if search_query or role_filter %}
+                        <a href="{% url 'leads:user_management' %}" class="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors">
+                            Clear
+                        </a>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users List -->
+        <div class="bg-white/90 backdrop-blur-sm border border-slate-200 rounded-xl shadow-lg overflow-hidden">
+            {% if users %}
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-slate-50 border-b border-slate-200">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">User</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Role</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Joined</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Last Login</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-slate-200">
+                        {% for user in users %}
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-full flex items-center justify-center mr-4">
+                                        <span class="text-indigo-600 font-bold text-sm">
+                                            {{ user.first_name|first|default:user.username|first }}{{ user.last_name|first }}
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-medium text-slate-900">
+                                            {{ user.get_full_name|default:user.username }}
+                                        </div>
+                                        <div class="text-sm text-slate-500">{{ user.email }}</div>
+                                        <div class="text-xs text-slate-400">@{{ user.username }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex flex-wrap gap-1">
+                                    {% if user.is_activity_center_staff or user.is_supreme_admin or user.is_superuser %}
+                                        <span class="px-2 py-1 text-xs rounded bg-red-100 text-red-800">Admin</span>
+                                    {% elif user.is_club_leader %}
+                                        <span class="px-2 py-1 text-xs rounded bg-green-100 text-green-800">Club Leader</span>
+                                    {% else %}
+                                        <span class="px-2 py-1 text-xs rounded bg-blue-100 text-blue-800">Student</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 py-1 text-xs font-medium rounded-full 
+                                    {% if user.is_active %}bg-green-100 text-green-800
+                                    {% else %}bg-red-100 text-red-800{% endif %}">
+                                    {% if user.is_active %}Active{% else %}Inactive{% endif %}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                                {{ user.date_joined|date:"M d, Y" }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                                {% if user.last_login %}
+                                    {{ user.last_login|timesince }} ago
+                                {% else %}
+                                    Never
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <div class="flex space-x-2">
+                                    <button class="view-user-btn text-indigo-600 hover:text-indigo-900 transition-colors"
+                                            data-user-id="{{ user.id }}"
+                                            data-full-name="{{ user.get_full_name|default:user.username }}"
+                                            data-email="{{ user.email }}"
+                                            data-username="{{ user.username }}"
+                                            data-date-joined="{{ user.date_joined|date:'M d, Y' }}"
+                                            data-last-login="{% if user.last_login %}{{ user.last_login|timesince }} ago{% else %}Never{% endif %}">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                        </svg>
+                                    </button>
+                                    
+                                    {% if not user.is_superuser and user != request.user %}
+                                    <!-- Promotion Dropdown -->
+                                    <div class="relative inline-block text-left">
+                                        <button type="button" class="inline-flex items-center px-3 py-1.5 border border-indigo-300 text-xs font-medium rounded-md text-indigo-700 bg-indigo-50 hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+                                                onclick="togglePromotionDropdown({{ user.id }})">
+                                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path>
+                                            </svg>
+                                            Promote
+                                            <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                            </svg>
+                                        </button>
+                                        
+                                        <div id="promotion-dropdown-{{ user.id }}" class="hidden absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-50">
+                                            <div class="py-1">
+                                                {% if not user.is_club_leader and not user.is_activity_center_staff %}
+                                                    <!-- Student → Club Leader -->
+                                                    <button type="button" 
+                                                            onclick="showPromotionConfirmation('promote_to_leader', {{ user.id }}, '{{ user.get_full_name|default:user.username }}')"
+                                                            class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                                        <span class="text-green-600">↗</span> Make Club Leader
+                                                    </button>
+                                                {% endif %}
+                                                
+                                                {% if user.is_club_leader and not user.is_activity_center_staff %}
+                                                    <!-- Club Leader → Supreme Admin -->
+                                                    <button type="button" 
+                                                            onclick="showPromotionConfirmation('promote_to_admin', {{ user.id }}, '{{ user.get_full_name|default:user.username }}')"
+                                                            class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                                        <span class="text-purple-600">⬆</span> Make Supreme Admin
+                                                    </button>
+                                                {% endif %}
+                                                
+                                                {% if user.is_activity_center_staff %}
+                                                    <!-- Supreme Admin → Club Leader -->
+                                                    <button type="button" 
+                                                            onclick="showPromotionConfirmation('demote_to_leader', {{ user.id }}, '{{ user.get_full_name|default:user.username }}')"
+                                                            class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                                        <span class="text-orange-600">↘</span> Demote to Leader
+                                                    </button>
+                                                {% endif %}
+                                                
+                                                {% if user.is_club_leader %}
+                                                    <!-- Club Leader → Student -->
+                                                    <button type="button" 
+                                                            onclick="showPromotionConfirmation('demote_to_student', {{ user.id }}, '{{ user.get_full_name|default:user.username }}')"
+                                                            class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                                        <span class="text-red-600">↓</span> Demote to Student
+                                                    </button>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <button class="delete-user-btn text-red-600 hover:text-red-900 transition-colors"
+                                            data-user-id="{{ user.id }}"
+                                            data-user-name="{{ user.get_full_name|default:user.username }}"
+                                            title="Delete User">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            {% if is_paginated %}
+            <div class="bg-slate-50 px-6 py-4 border-t border-slate-200">
+                <div class="flex items-center justify-between">
+                    <div class="text-sm text-slate-700">
+                        Showing {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{ page_obj.paginator.count }} users
+                    </div>
+                    <nav class="flex space-x-2">
+                        {% if page_obj.has_previous %}
+                            <a href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if role_filter %}&role={{ role_filter }}{% endif %}" 
+                               class="px-3 py-2 bg-white border border-slate-300 text-sm font-medium rounded-lg text-slate-700 hover:bg-slate-50">First</a>
+                            <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if role_filter %}&role={{ role_filter }}{% endif %}" 
+                               class="px-3 py-2 bg-white border border-slate-300 text-sm font-medium rounded-lg text-slate-700 hover:bg-slate-50">Previous</a>
+                        {% endif %}
+                        
+                        <span class="px-3 py-2 bg-indigo-500 text-white text-sm font-medium rounded-lg">
+                            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                        </span>
+                        
+                        {% if page_obj.has_next %}
+                            <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if role_filter %}&role={{ role_filter }}{% endif %}" 
+                               class="px-3 py-2 bg-white border border-slate-300 text-sm font-medium rounded-lg text-slate-700 hover:bg-slate-50">Next</a>
+                            <a href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if role_filter %}&role={{ role_filter }}{% endif %}" 
+                               class="px-3 py-2 bg-white border border-slate-300 text-sm font-medium rounded-lg text-slate-700 hover:bg-slate-50">Last</a>
+                        {% endif %}
+                    </nav>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% else %}
+            <div class="text-center py-12">
+                <svg class="w-16 h-16 text-slate-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                </svg>
+                <h3 class="text-xl font-bold text-slate-900 mb-2">No Users Found</h3>
+                <p class="text-slate-600 mb-6">No users match your current search criteria.</p>
+                <a href="{% url 'leads:user_management' %}" 
+                   class="inline-flex items-center px-6 py-3 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 transition-colors">
+                    View All Users
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap gap-4 justify-center mt-8">
+            <a href="{% url 'leads:admin_dashboard' %}" class="inline-flex items-center px-6 py-3 bg-slate-600 text-white rounded-lg hover:bg-slate-700 transition-colors">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                Back to Dashboard
+            </a>
+            <a href="{% url 'leads:system_reports' %}" class="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+                System Reports
+            </a>
+            <a href="{% url 'leads:system_security' %}" class="inline-flex items-center px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                </svg>
+                Security Center
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- User Details Modal -->
+<div id="userDetailsModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+        <div class="mt-3">
+            <h3 class="text-lg font-medium text-gray-900 mb-4" id="userModalTitle">User Details</h3>
+            <div id="userModalContent" class="space-y-3">
+                <!-- Content will be populated by JavaScript -->
+            </div>
+            <div class="flex justify-end mt-6">
+                <button onclick="closeUserDetailsModal()" 
+                        class="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- User Deletion Confirmation Modal -->
+<div id="userDeletionModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-20 mx-auto p-6 border w-full max-w-md shadow-lg rounded-lg bg-white">
+        <div class="mt-3 text-center">
+            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 mb-4">
+                <svg class="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                </svg>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Delete User Account</h3>
+            <div class="mt-2 px-4 py-3">
+                <p class="text-sm text-gray-600 leading-relaxed" id="deletionModalDetails">
+                    Are you sure you want to permanently delete this user account?
+                </p>
+                <div class="mt-3 p-3 bg-red-50 border border-red-200 rounded">
+                    <p class="text-xs text-red-800">
+                        <strong>Warning:</strong> This action cannot be undone. All user data, memberships, and associated records will be permanently deleted.
+                    </p>
+                </div>
+            </div>
+            <div class="flex justify-between mt-6 space-x-3">
+                <button onclick="closeUserDeletionModal()" 
+                        class="flex-1 px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 transition-colors">
+                    Cancel
+                </button>
+                <button onclick="confirmUserDeletion()" 
+                        id="confirmDeletionButton"
+                        class="flex-1 px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors">
+                    Delete User
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- User Promotion Confirmation Modal -->
+<div id="userPromotionModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-20 mx-auto p-6 border w-full max-w-md shadow-lg rounded-lg bg-white">
+        <div class="mt-3 text-center">
+            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-yellow-100 mb-4">
+                <svg class="h-6 w-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                </svg>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Confirm User Promotion</h3>
+            <div class="mt-2 px-4 py-3">
+                <p class="text-sm text-gray-600 leading-relaxed" id="promotionModalDetails">
+                    Are you sure you want to modify this user's role?
+                </p>
+            </div>
+            <div class="flex justify-between mt-6 space-x-3">
+                <button onclick="closeUserPromotionModal()" 
+                        class="flex-1 px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 transition-colors">
+                    Cancel
+                </button>
+                <button onclick="confirmUserPromotion()" 
+                        id="confirmPromotionButton"
+                        class="flex-1 px-4 py-2 bg-yellow-600 text-white rounded-md hover:bg-yellow-700 transition-colors">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add event listeners for view user details buttons
+    document.querySelectorAll('.view-user-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const userId = this.dataset.userId;
+            const fullName = this.dataset.fullName;
+            const email = this.dataset.email;
+            const username = this.dataset.username;
+            const dateJoined = this.dataset.dateJoined;
+            const lastLogin = this.dataset.lastLogin;
+            
+            viewUserDetails(userId, fullName, email, username, dateJoined, lastLogin);
+        });
+    });
+    
+    // Add event listeners for delete user buttons
+    document.querySelectorAll('.delete-user-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const userId = this.dataset.userId;
+            const userName = this.dataset.userName;
+            
+            showUserDeletionConfirmation(userId, userName);
+        });
+    });
+    
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function() {
+        document.querySelectorAll('.promotion-dropdown').forEach(dropdown => {
+            dropdown.classList.add('hidden');
+        });
+    });
+    
+    // Prevent dropdown from closing when clicking inside
+    document.querySelectorAll('.promotion-dropdown').forEach(dropdown => {
+        dropdown.addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+    });
+});
+
+function viewUserDetails(userId, fullName, email, username, dateJoined, lastLogin) {
+    document.getElementById('userModalTitle').textContent = `User Details: ${fullName}`;
+    document.getElementById('userModalContent').innerHTML = `
+        <div class="text-sm">
+            <p><strong>Full Name:</strong> ${fullName}</p>
+            <p><strong>Email:</strong> ${email}</p>
+            <p><strong>Username:</strong> ${username}</p>
+            <p><strong>User ID:</strong> ${userId}</p>
+            <p><strong>Date Joined:</strong> ${dateJoined}</p>
+            <p><strong>Last Login:</strong> ${lastLogin}</p>
+        </div>
+    `;
+    document.getElementById('userDetailsModal').classList.remove('hidden');
+}
+
+function closeUserDetailsModal() {
+    document.getElementById('userDetailsModal').classList.add('hidden');
+}
+
+function showPromotionConfirmation(action, userId, userName) {
+    const actionDescriptions = {
+        'promote_to_leader': `promote "${userName}" from Student to Club Leader`,
+        'promote_to_admin': `promote "${userName}" from Club Leader to Supreme Admin`,
+        'demote_to_leader': `demote "${userName}" from Supreme Admin to Club Leader`,
+        'demote_to_student': `demote "${userName}" from Club Leader to Student`
+    };
+    
+    const description = actionDescriptions[action] || `modify "${userName}"'s role`;
+    
+    document.getElementById('promotionModalDetails').textContent = 
+        `Are you sure you want to ${description}?`;
+    
+    // Store the action for confirmation
+    window.pendingPromotion = { action, userId, userName };
+    
+    document.getElementById('userPromotionModal').classList.remove('hidden');
+}
+
+function togglePromotionDropdown(userId) {
+    const dropdown = document.getElementById(`promotion-dropdown-${userId}`);
+    // Close all other dropdowns first
+    document.querySelectorAll('[id^="promotion-dropdown-"]').forEach(d => {
+        if (d.id !== `promotion-dropdown-${userId}`) {
+            d.classList.add('hidden');
+        }
+    });
+    dropdown.classList.toggle('hidden');
+}
+
+function closeUserPromotionModal() {
+    document.getElementById('userPromotionModal').classList.add('hidden');
+    window.pendingPromotion = null;
+}
+
+function confirmUserPromotion() {
+    if (window.pendingPromotion) {
+        const { action, userId, userName } = window.pendingPromotion;
+        
+        // Show loading state
+        const confirmButton = document.getElementById('confirmPromotionButton');
+        const originalText = confirmButton.textContent;
+        confirmButton.textContent = 'Processing...';
+        confirmButton.disabled = true;
+        
+        // Make AJAX call to promote user
+        fetch('{% url "leads:user_promotion" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value || getCookie('csrftoken')
+            },
+            body: `user_id=${userId}&action=${action}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Show success message
+                showNotification(data.message, 'success');
+                
+                // Close modal and reload page to reflect changes
+                closeUserPromotionModal();
+                setTimeout(() => {
+                    location.reload();
+                }, 1000);
+            } else {
+                // Show error message
+                showNotification(data.message, 'error');
+                
+                // Reset button
+                confirmButton.textContent = originalText;
+                confirmButton.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('An error occurred while processing the request.', 'error');
+            
+            // Reset button
+            confirmButton.textContent = originalText;
+            confirmButton.disabled = false;
+        });
+    }
+}
+
+function showNotification(message, type) {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg max-w-sm ${
+        type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
+    }`;
+    notification.textContent = message;
+    
+    // Add to page
+    document.body.appendChild(notification);
+    
+    // Remove after 5 seconds
+    setTimeout(() => {
+        notification.remove();
+    }, 5000);
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function showUserDeletionConfirmation(userId, userName) {
+    document.getElementById('deletionModalDetails').textContent = 
+        `Are you sure you want to permanently delete "${userName}"? This action cannot be undone.`;
+    
+    // Store the action for confirmation
+    window.pendingUserDeletion = { userId, userName };
+    
+    document.getElementById('userDeletionModal').classList.remove('hidden');
+}
+
+function closeUserDeletionModal() {
+    document.getElementById('userDeletionModal').classList.add('hidden');
+    window.pendingUserDeletion = null;
+}
+
+function confirmUserDeletion() {
+    if (window.pendingUserDeletion) {
+        const { userId, userName } = window.pendingUserDeletion;
+        
+        // Show loading state
+        const confirmButton = document.getElementById('confirmDeletionButton');
+        const originalText = confirmButton.textContent;
+        confirmButton.textContent = 'Deleting...';
+        confirmButton.disabled = true;
+        
+        // Make AJAX call to delete user
+        fetch('{% url "leads:user_deletion" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value || getCookie('csrftoken')
+            },
+            body: `user_id=${userId}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Show success message
+                showNotification(data.message, 'success');
+                
+                // Close modal and reload page to reflect changes
+                closeUserDeletionModal();
+                setTimeout(() => {
+                    location.reload();
+                }, 1000);
+            } else {
+                // Show error message
+                showNotification(data.message, 'error');
+                
+                // Reset button
+                confirmButton.textContent = originalText;
+                confirmButton.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('An error occurred while deleting the user.', 'error');
+            
+            // Reset button
+            confirmButton.textContent = originalText;
+            confirmButton.disabled = false;
+        });
+    }
+}
+</script>
+{% endblock content %}

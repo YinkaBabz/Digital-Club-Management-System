@@ -1,0 +1,333 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Performance Optimization: Preload critical resources -->
+<link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" as="style">
+
+<style>
+/* Custom CSS for smooth animations and better performance */
+.smooth-card {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform, box-shadow;
+}
+
+.smooth-card:hover {
+    transform: translateY(-4px) scale(1.02);
+}
+
+.fade-in {
+    animation: fadeIn 0.6s ease-out forwards;
+    opacity: 0;
+}
+
+.fade-in-delay-1 { animation-delay: 0.1s; }
+.fade-in-delay-2 { animation-delay: 0.2s; }
+.fade-in-delay-3 { animation-delay: 0.3s; }
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.glass-effect {
+    backdrop-filter: blur(20px);
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.gradient-text {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.pulse-glow {
+    animation: pulseGlow 2s infinite;
+}
+
+@keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.3); }
+    50% { box-shadow: 0 0 30px rgba(99, 102, 241, 0.5); }
+}
+</style>
+
+<section class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 relative overflow-hidden">
+    <!-- Background Pattern -->
+    <div class="absolute inset-0 opacity-5">
+        <div class="absolute inset-0" style="background-image: radial-gradient(circle at 25% 25%, #6366f1 0%, transparent 50%), radial-gradient(circle at 75% 75%, #8b5cf6 0%, transparent 50%);"></div>
+    </div>
+    
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Hero Section -->
+        <div class="text-center mb-12 fade-in">
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl mb-6 shadow-lg pulse-glow">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 002 2v12a2 2 0 002 2z"></path>
+                </svg>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold mb-4 gradient-text">
+                My Club Events
+            </h1>
+            <p class="text-lg md:text-xl text-slate-600 font-medium mb-8 max-w-2xl mx-auto">
+                Events from your approved club memberships
+            </p>
+            
+            <!-- Compact Statistics Grid -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-3xl mx-auto">
+                <div class="glass-effect rounded-xl p-4 smooth-card fade-in-delay-1">
+                    <div class="text-2xl font-bold text-blue-600 mb-1">{{ total_clubs }}</div>
+                    <div class="text-xs text-slate-600 font-medium">My Clubs</div>
+                </div>
+                <div class="glass-effect rounded-xl p-4 smooth-card fade-in-delay-2">
+                    <div class="text-2xl font-bold text-emerald-600 mb-1">{{ upcoming_count }}</div>
+                    <div class="text-xs text-slate-600 font-medium">Upcoming Events</div>
+                </div>
+                <div class="glass-effect rounded-xl p-4 smooth-card fade-in-delay-3">
+                    <div class="text-2xl font-bold text-purple-600 mb-1">{{ past_count }}</div>
+                    <div class="text-xs text-slate-600 font-medium">Past Events</div>
+                </div>
+                <div class="glass-effect rounded-xl p-4 smooth-card">
+                    <div class="text-2xl font-bold text-orange-600 mb-1">{{ event_registrations.count }}</div>
+                    <div class="text-xs text-slate-600 font-medium">My Registrations</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Actions -->
+        <div class="flex flex-wrap justify-center gap-4 mb-12 fade-in">
+            <a href="{% url 'leads:student_dashboard' %}" 
+               class="inline-flex items-center px-6 py-3 glass-effect text-slate-700 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 smooth-card">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+                Dashboard
+            </a>
+            <a href="{% url 'leads:event_calendar' %}" 
+               class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 hover:from-indigo-600 hover:to-purple-700 smooth-card">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 002 2v12a2 2 0 002 2z"></path>
+                </svg>
+                All Events
+            </a>
+            <a href="{% url 'leads:my_memberships' %}" 
+               class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-600 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 hover:from-purple-600 hover:to-pink-700 smooth-card">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 515.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 919.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                </svg>
+                My Memberships
+            </a>
+        </div>
+
+        <!-- My Clubs Section -->
+        {% if user_clubs %}
+        <div class="glass-effect rounded-2xl p-6 shadow-xl mb-8 fade-in">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800">My Active Clubs</h2>
+                    <p class="text-sm text-slate-600">Clubs where you're an approved member</p>
+                </div>
+                <a href="{% url 'leads:my_memberships' %}" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">
+                    View All Memberships →
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                {% for club in user_clubs %}
+                <div class="border border-slate-200 rounded-lg p-4 hover:shadow-md transition-all duration-200 smooth-card">
+                    <div class="flex items-center">
+                        {% if club.logo %}
+                            <img src="{{ club.logo.url }}" alt="{{ club.name }}" class="w-10 h-10 rounded-full object-cover">
+                        {% else %}
+                            <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center">
+                                <span class="text-indigo-600 font-bold">{{ club.name|first }}</span>
+                            </div>
+                        {% endif %}
+                        <div class="ml-3">
+                            <h3 class="font-semibold text-slate-800 text-sm">{{ club.name }}</h3>
+                            <p class="text-xs text-slate-600">{{ club.category|default:"General" }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Upcoming Events Section -->
+        {% if upcoming_events %}
+        <div class="glass-effect rounded-2xl p-8 shadow-xl mb-8 fade-in">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-2">Upcoming Events</h2>
+                    <p class="text-slate-600">Events from your clubs happening soon</p>
+                </div>
+                <span class="text-sm text-emerald-600 bg-emerald-100 px-3 py-1 rounded-full">{{ upcoming_count }} Upcoming</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for event in upcoming_events %}
+                <article class="glass-effect rounded-2xl p-6 smooth-card shadow-lg hover:shadow-2xl group">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex-1">
+                            <h3 class="font-bold text-slate-800 text-lg mb-1 group-hover:text-indigo-600 transition-colors">{{ event.title }}</h3>
+                            <p class="text-sm text-indigo-600 mb-3 font-medium">{{ event.club.name }}</p>
+                            
+                            <div class="space-y-2 mb-4">
+                                <div class="flex items-center text-sm text-slate-600">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 002 2z"></path>
+                                    </svg>
+                                    {{ event.date_time|date:"M d, Y" }}
+                                </div>
+                                <div class="flex items-center text-sm text-slate-600">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    {{ event.date_time|time:"g:i A" }}
+                                </div>
+                                {% if event.location %}
+                                <div class="flex items-center text-sm text-slate-600">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    </svg>
+                                    {{ event.location|truncatechars:30 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <span class="text-xs text-emerald-600 bg-emerald-100 px-2 py-1 rounded-full">{{ event.status|title }}</span>
+                    </div>
+                    
+                    {% if event.description %}
+                    <p class="text-sm text-slate-700 mb-4">{{ event.description|truncatewords:20 }}</p>
+                    {% endif %}
+                    
+                    <div class="space-y-2">
+                        <a href="{% url 'leads:event_detail' event.pk %}" 
+                           class="block w-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-center py-2.5 rounded-lg hover:from-indigo-600 hover:to-purple-700 transition-all duration-200 font-semibold text-sm shadow-lg">
+                            View Details
+                        </a>
+                        {% if event.registration_required and event.registration_deadline and event.registration_deadline > now %}
+                        <a href="{% url 'leads:event_registration' event.pk %}" 
+                           class="block w-full bg-slate-100 text-slate-700 text-center py-2 rounded-lg hover:bg-slate-200 transition-all duration-200 font-medium text-sm">
+                            Register
+                        </a>
+                        {% endif %}
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Past Events Section -->
+        {% if past_events %}
+        <div class="glass-effect rounded-2xl p-8 shadow-xl mb-8 fade-in">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-2">Past Events</h2>
+                    <p class="text-slate-600">Events you could have attended from your clubs</p>
+                </div>
+                <span class="text-sm text-slate-600 bg-slate-100 px-3 py-1 rounded-full">{{ past_count }} Past</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for event in past_events|slice:":6" %}
+                <article class="glass-effect rounded-2xl p-6 smooth-card shadow-lg hover:shadow-xl opacity-75 hover:opacity-100 transition-all duration-200">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex-1">
+                            <h3 class="font-bold text-slate-800 text-lg mb-1">{{ event.title }}</h3>
+                            <p class="text-sm text-indigo-600 mb-3 font-medium">{{ event.club.name }}</p>
+                            <div class="flex items-center text-sm text-slate-600 mb-2">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 002 2z"></path>
+                                </svg>
+                                {{ event.date_time|date:"M d, Y" }}
+                            </div>
+                        </div>
+                        <span class="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded-full">Completed</span>
+                    </div>
+                    
+                    {% if event.description %}
+                    <p class="text-sm text-slate-600 mb-4">{{ event.description|truncatewords:15 }}</p>
+                    {% endif %}
+                    
+                    <a href="{% url 'leads:event_detail' event.pk %}" 
+                       class="block w-full bg-slate-100 text-slate-700 text-center py-2 rounded-lg hover:bg-slate-200 transition-all duration-200 font-medium text-sm">
+                        View Details
+                    </a>
+                </article>
+                {% endfor %}
+            </div>
+            
+            {% if past_count > 6 %}
+            <div class="text-center mt-6">
+                <p class="text-sm text-slate-500">Showing 6 of {{ past_count }} past events</p>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- No Events State -->
+        {% if not upcoming_events and not past_events %}
+        <div class="glass-effect rounded-2xl p-8 shadow-xl fade-in">
+            <div class="text-center py-16">
+                <div class="inline-flex items-center justify-center w-20 h-20 bg-slate-100 rounded-2xl mb-6">
+                    <svg class="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 002 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-2xl font-bold text-slate-800 mb-4">No events yet</h3>
+                <p class="text-slate-600 mb-8 max-w-md mx-auto">
+                    {% if not user_clubs %}
+                        Join clubs to see their events and activities here.
+                    {% else %}
+                        Your clubs haven't scheduled any events yet.
+                    {% endif %}
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    {% if not user_clubs %}
+                    <a href="{% url 'leads:club_directory' %}" 
+                       class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-6 py-3 rounded-lg hover:from-indigo-600 hover:to-purple-700 transition-all duration-200 font-semibold shadow-lg">
+                        Explore Clubs
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'leads:event_calendar' %}" 
+                       class="bg-slate-600 text-white px-6 py-3 rounded-lg hover:bg-slate-700 transition-all duration-200 font-semibold shadow-lg">
+                        Browse All Events
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Performance Script -->
+<script>
+// Optimize animations and loading
+document.addEventListener('DOMContentLoaded', function() {
+    // Add intersection observer for fade-in animations
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+    
+    // Observe all fade-in elements
+    document.querySelectorAll('.fade-in, .fade-in-delay-1, .fade-in-delay-2, .fade-in-delay-3').forEach(el => {
+        observer.observe(el);
+    });
+});
+</script>
+{% endblock content %} 

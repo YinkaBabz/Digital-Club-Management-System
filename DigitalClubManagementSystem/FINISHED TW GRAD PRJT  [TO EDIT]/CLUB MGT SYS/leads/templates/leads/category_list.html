@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="text-gray-600 body-font">
+    <div class="container px-5 py-24 mx-auto">
+      <div class="flex flex-col text-center w-full mb-20">
+        <h1 class="sm:text-4xl text-3xl font-medium title-font mb-2 text-gray-900">Categories</h1>
+        <p class="lg:w-2/3 mx-auto leading-relaxed text-base">These catgories segment the leads</p>
+      </div>
+      <div class="border-b border-gray-200 py-6 mb-6 w-full flex justify-between items-center">
+        <div class="text-gray-800 text-4xl">
+            Categories
+        </div>
+        {% if request.user.is_organizor %}
+        <div>
+            <a class="text-gray-400 hover:text-blue-600" href="{% url 'leads:category_create' %}">create new category</a>
+        </div>
+        {% endif %}
+    </div> 
+      <div class="lg:w-2/3 w-full mx-auto overflow-auto">
+        <table class="table-auto w-full text-left whitespace-no-wrap">
+          <thead>
+            <tr>
+              <th class="px-4 py-3 title-font tracking-wider font-medium text-gray-900 text-sm bg-gray-100 rounded-tl rounded-bl">Category</th>
+              <th class="px-4 py-3 title-font tracking-wider font-medium text-gray-900 text-sm bg-gray-100">Lead </th>
+              {% comment %} <th class="px-4 py-3 title-font tracking-wider font-medium text-gray-900 text-sm bg-gray-100">Lead Count</th> {% endcomment %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for Label in unassigned_lead %}
+            <tr>
+                <td class="px-4 py-3">Unassigned</td>
+                <td class="px-4 py-3">{{Label.first_name}}</td>
+                {% comment %} <td class="px-4 py-3">{{unassigned_leads_count}}</td> no need for a for loop{% endcomment %}
+                </tr>
+            {% endfor %}
+
+          
+            {% for Label in assigned_lead %}
+            <tr>
+            <td class="px-4 py-3">{{ Label.category }}</td>
+         
+            <td class="px-4 py-3">{{Label.first_name}}</td>
+            {% comment %} <td class="px-4 py-3">The lead count</td> {% endcomment %}
+            </tr>
+          
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% comment %} <div class="flex pl-4 mt-4 lg:w-2/3 w-full mx-auto">
+        <a class="text-indigo-500 inline-flex items-center md:mb-2 lg:mb-0">Learn More
+          <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="w-4 h-4 ml-2" viewBox="0 0 24 24">
+            <path d="M5 12h14M12 5l7 7-7 7"></path>
+          </svg>
+        </a>
+        <button class="flex ml-auto text-white bg-indigo-500 border-0 py-2 px-6 focus:outline-none hover:bg-indigo-600 rounded">Button</button>
+      </div> {% endcomment %}
+
+      <div class="lg:w-2/3 w-full mx-auto overflow-auto">
+        <table class="table-auto w-full text-left whitespace-no-wrap">
+          <thead>
+            <tr>
+              <th class="px-4 py-3 title-font tracking-wider font-medium text-gray-900 text-sm bg-gray-100 rounded-tl rounded-bl">ALL CATEGORIES</th>
+              <th class="px-11 py-3 title-font tracking-wider font-medium text-gray-900 text-sm bg-gray-100 rounded-tl rounded-bl">ACTION</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for Category in category_list %}
+       
+            <tr>
+               
+                <td class="px-4 py-3">
+                    <a href="{% url 'leads:category_detail' Category.pk %}">{{Category.name}}        </a>
+                </td> 
+                <td class="px-4 py-3">
+                    <a href="{% url 'leads:category_update' Category.pk %}" class="text-blue-400 hover:text-green-600">Update        </a> 
+                    <a>|</a>
+                    <a href="{% url 'leads:category_delete' Category.pk %}" class="text-red-400 hover:text-red-600">Delete        </a>
+                </td>  
+                </tr>
+                {% empty %}
+                <div class="p-4 max-w-lg mx-auto justify-center items-center flex">
+                    <div class="flex border-2 rounded-lg border-gray-200 border-opacity-50 p-8 sm:flex-row flex-col">
+                        <div class="flex-grow">
+                            <h2 class="text-gray-900 text-lg title-font font-medium mb-3">No categories found</h2>
+                        </div>
+                
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </section>
+
+{% endblock content %}

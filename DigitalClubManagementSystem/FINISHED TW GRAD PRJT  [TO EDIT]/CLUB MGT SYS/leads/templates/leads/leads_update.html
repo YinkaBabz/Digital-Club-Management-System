@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% load tailwind_filters %}
+{% block content %}
+
+
+<div class="max-w-lg mx-auto">
+
+    <form method="post" >
+        {% comment %} <a href="/leads">BACK</a> {% endcomment %}
+        <a href="{% url 'leads:lead_detail' leads.pk %}">BACK</a>
+        <hr />
+        <h1 class="py-3">Update lead :{{leads.first_name}} {{leads.last_name}}</h1>
+        {% csrf_token %}
+        {{form|crispy}}
+        <div class="flex">
+        <button type="submit" class="flex ml-2 text-white bg-indigo-500 border-0 py-2 px-6 focus:outline-none hover:bg-indigo-600 rounded" href="{% url 'leads:lead_update' leads.pk %}"x>SUBMIT</button>    
+    </form>
+    
+</div>
+
+{% endblock content%}

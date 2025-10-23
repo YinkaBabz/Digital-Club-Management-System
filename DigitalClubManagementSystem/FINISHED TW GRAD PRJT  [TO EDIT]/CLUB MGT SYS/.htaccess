@@ -1,0 +1,30 @@
+RewriteEngine On
+
+# Force HTTPS (recommended for production)
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Handle Django static files
+RewriteCond %{REQUEST_URI} ^/static/
+RewriteRule ^static/(.*)$ /staticfiles/$1 [L]
+
+# Handle Django media files
+RewriteCond %{REQUEST_URI} ^/media/
+RewriteRule ^media/(.*)$ /media/$1 [L]
+
+# Route all other requests to Django
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ /index.py/$1 [QSA,L]
+
+# Security headers
+Header always set X-Content-Type-Options nosniff
+Header always set X-Frame-Options DENY
+Header always set X-XSS-Protection "1; mode=block"
+Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+# Cache static files
+<FilesMatch "\.(css|js|png|jpg|jpeg|gif|ico|svg)$">
+    ExpiresActive On
+    ExpiresDefault "access plus 1 month"
+</FilesMatch> 

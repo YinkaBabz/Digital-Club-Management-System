@@ -1,0 +1,831 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Flatpickr CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/material_blue.css">
+<section class="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-50">
+    <div class="max-w-4xl mx-auto px-6 py-12">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-purple-100 rounded-full mb-4">
+                <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 002 2z"></path>
+                </svg>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Request New Event Creation</h1>
+            <p class="text-gray-600">Submit your event proposal for Supreme Admin authorization</p>
+            <div class="bg-orange-50 border border-orange-200 rounded-lg p-4 mt-4 max-w-2xl mx-auto">
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 text-orange-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                    </svg>
+                    <span class="text-orange-800 font-medium">Requires Supreme Admin Authorization</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <div class="bg-white/90 backdrop-blur-sm rounded-xl p-8 shadow-lg border border-purple-200">
+            <form method="post" enctype="multipart/form-data" class="space-y-6">
+                {% csrf_token %}
+                
+                <!-- Event Title -->
+                <div>
+                    <label for="{{ form.title.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Event Title *
+                    </label>
+                    {{ form.title }}
+                    {% if form.title.errors %}
+                        <div class="mt-1 text-sm text-red-600">
+                            {{ form.title.errors.0 }}
+                        </div>
+                    {% endif %}
+                    <p class="mt-1 text-sm text-gray-500">Choose a clear and engaging title for your event</p>
+                </div>
+
+                <!-- Event Description -->
+                <div>
+                    <label for="{{ form.description.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Event Description *
+                    </label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                        <div class="mt-1 text-sm text-red-600">
+                            {{ form.description.errors.0 }}
+                        </div>
+                    {% endif %}
+                    <p class="mt-1 text-sm text-gray-500">Describe the event purpose, activities, and what attendees can expect</p>
+                </div>
+
+                <!-- Club Selection -->
+                <div>
+                    <label for="{{ form.club.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Host Club *
+                    </label>
+                    {{ form.club }}
+                    {% if form.club.errors %}
+                        <div class="mt-1 text-sm text-red-600">
+                            {{ form.club.errors.0 }}
+                        </div>
+                    {% endif %}
+                    <p class="mt-1 text-sm text-gray-500">Select which of your clubs will host this event</p>
+                </div>
+
+                <!-- Event Date & Time Selection -->
+                <div class="bg-white border border-gray-200 rounded-lg p-6 mb-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-6">Event Schedule</h3>
+                    
+                    <!-- Single Event Section with Duration -->
+                    <div class="max-w-4xl mx-auto">
+                        <div class="space-y-6">
+                            <div class="flex items-center justify-center mb-6">
+                                <div class="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
+                                <h4 class="text-md font-semibold text-gray-800">Event Date, Time & Duration</h4>
+                            </div>
+                            
+                            <!-- Date, Time & Duration Inputs -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <!-- Event Date -->
+                                <div>
+                                    <label for="event_date" class="block text-sm font-medium text-gray-700 mb-2">
+                                        Event Date *
+                                    </label>
+                                    <input type="date" id="event_date" name="start_date" 
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                                           placeholder="DD/MM/YYYY" required>
+                                    <p class="mt-1 text-xs text-gray-500 flex items-center">
+                                        <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                        </svg>
+                                        Format: DD/MM/YYYY
+                                    </p>
+                                </div>
+                                
+                                <!-- Start Time -->
+                                <div>
+                                    <label for="event_time" class="block text-sm font-medium text-gray-700 mb-2">
+                                        Start Time *
+                                    </label>
+                                    <input type="time" id="event_time" name="start_time" 
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                                           placeholder="HH:MM" required>
+                                    <p class="mt-1 text-xs text-gray-500 flex items-center">
+                                        <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                        Format: HH:MM
+                                    </p>
+                                </div>
+                                
+                                <!-- Event Duration -->
+                                <div>
+                                    <label for="event_duration" class="block text-sm font-medium text-gray-700 mb-2">
+                                        Duration *
+                                    </label>
+                                    <select id="event_duration" name="duration" 
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" required>
+                                        <option value="">Select Duration</option>
+                                        <option value="15">15 minutes</option>
+                                        <option value="30">30 minutes</option>
+                                        <option value="45">45 minutes</option>
+                                        <option value="60">1 hour</option>
+                                        <option value="90">1 hour 30 minutes</option>
+                                        <option value="120">2 hours</option>
+                                        <option value="150">2 hours 30 minutes</option>
+                                        <option value="180">3 hours</option>
+                                        <option value="240">4 hours</option>
+                                        <option value="300">5 hours</option>
+                                        <option value="360">6 hours</option>
+                                        <option value="480">8 hours</option>
+                                        <option value="720">12 hours</option>
+                                        <option value="1440">Full day (24 hours)</option>
+                                        <option value="custom">Custom duration</option>
+                                    </select>
+                                    <p class="mt-1 text-xs text-gray-500 flex items-center">
+                                        <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                        How long will the event last?
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <!-- Custom Duration Input (Hidden by default) -->
+                            <div id="custom_duration_section" class="hidden">
+                                <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+                                    <div>
+                                        <label for="custom_hours" class="block text-sm font-medium text-gray-700 mb-2">
+                                            Hours
+                                        </label>
+                                        <input type="number" id="custom_hours" min="0" max="23" 
+                                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                                               placeholder="0">
+                                    </div>
+                                    <div>
+                                        <label for="custom_minutes" class="block text-sm font-medium text-gray-700 mb-2">
+                                            Minutes
+                                        </label>
+                                        <select id="custom_minutes" 
+                                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                                            <option value="0">0</option>
+                                            <option value="15">15</option>
+                                            <option value="30">30</option>
+                                            <option value="45">45</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Hidden original field for form submission -->
+                            <div style="display: none;">
+                                {{ form.date_time }}
+                            </div>
+                            
+                            <!-- Event Summary Cards -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
+                                <!-- Event Start Card -->
+                                <div class="flex justify-center">
+                                    <div id="event-calendar-card" class="calendar-card w-44 bg-white border-2 border-green-200 rounded-lg shadow-lg overflow-hidden">
+                                        <div id="event-calendar-month" class="bg-green-500 text-white py-2 text-center text-sm font-medium">
+                                            Select Event Date
+                                        </div>
+                                        <div class="bg-white px-4 py-3 text-center">
+                                            <div id="event-calendar-day" class="text-4xl font-bold text-green-600 leading-tight">
+                                                --
+                                            </div>
+                                        </div>
+                                        <div id="event-calendar-weekday" class="bg-white px-4 py-1 text-center border-t border-green-100">
+                                            <span class="text-sm text-gray-600">
+                                                Choose event date
+                                            </span>
+                                        </div>
+                                        <div id="event-calendar-time" class="bg-white px-4 py-2 text-center border-t border-green-100">
+                                            <span class="text-xs text-gray-500">
+                                                Select date and time
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Event Duration Card -->
+                                <div class="flex justify-center">
+                                    <div id="event-duration-card" class="calendar-card w-44 bg-white border-2 border-blue-200 rounded-lg shadow-lg overflow-hidden">
+                                        <div id="event-duration-header" class="bg-blue-500 text-white py-2 text-center text-sm font-medium">
+                                            Event Duration
+                                        </div>
+                                        <div class="bg-white px-4 py-6 text-center">
+                                            <div id="event-duration-display" class="text-2xl font-bold text-blue-600 leading-tight">
+                                                --
+                                            </div>
+                                            <div class="text-xs text-gray-500 mt-1">
+                                                <span id="event-duration-text">Select duration</span>
+                                            </div>
+                                        </div>
+                                        <div id="event-end-time" class="bg-white px-4 py-2 text-center border-t border-blue-100">
+                                            <span class="text-xs text-gray-500">
+                                                End time will be calculated
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                    <!-- Format Helper Text -->
+                    <div class="mt-4 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                        <div class="text-center">
+                            <div class="flex items-center justify-center text-xs text-gray-600 mb-1">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                                <span>💡 <strong>Input Guide:</strong> Select date and time separately for better control</span>
+                            </div>
+                            <div class="text-xs text-gray-500">
+                                Date: <strong>DD/MM/YYYY</strong> • Time: <strong>HH:MM</strong> • Click the fields above to use the pickers
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Capacity and Registration -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="{{ form.capacity.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            Capacity *
+                        </label>
+                        {{ form.capacity }}
+                        {% if form.capacity.errors %}
+                            <div class="mt-1 text-sm text-red-600">
+                                {{ form.capacity.errors.0 }}
+                            </div>
+                        {% endif %}
+                        <p class="mt-1 text-sm text-gray-500">Maximum number of attendees</p>
+                    </div>
+
+                    <div>
+                        <label for="{{ form.registration_deadline.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            Registration Deadline (Optional)
+                        </label>
+                        {{ form.registration_deadline }}
+                        {% if form.registration_deadline.errors %}
+                            <div class="mt-1 text-sm text-red-600">
+                                {{ form.registration_deadline.errors.0 }}
+                            </div>
+                        {% endif %}
+                        <p class="mt-1 text-sm text-gray-500">Last date for registration</p>
+                    </div>
+                </div>
+
+                <!-- Location -->
+                <div>
+                    <label for="{{ form.location.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Location *
+                    </label>
+                    {{ form.location }}
+                    {% if form.location.errors %}
+                        <div class="mt-1 text-sm text-red-600">
+                            {{ form.location.errors.0 }}
+                        </div>
+                    {% endif %}
+                    <p class="mt-1 text-sm text-gray-500">Where will the event be held?</p>
+                </div>
+
+                <!-- Event Settings -->
+                <div class="bg-gray-50 border border-gray-200 rounded-lg p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Event Settings</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="flex items-center">
+                            {{ form.is_public }}
+                            <label for="{{ form.is_public.id_for_label }}" class="ml-2 text-sm font-medium text-gray-700">
+                                Public Event
+                            </label>
+                            {% if form.is_public.errors %}
+                                <div class="mt-1 text-sm text-red-600">
+                                    {{ form.is_public.errors.0 }}
+                                </div>
+                            {% endif %}
+                            <p class="mt-1 text-sm text-gray-500">Make this event visible to all students</p>
+                        </div>
+
+                        <div class="flex items-center">
+                            {{ form.requires_registration }}
+                            <label for="{{ form.requires_registration.id_for_label }}" class="ml-2 text-sm font-medium text-gray-700">
+                                Requires Registration
+                            </label>
+                            {% if form.requires_registration.errors %}
+                                <div class="mt-1 text-sm text-red-600">
+                                    {{ form.requires_registration.errors.0 }}
+                                </div>
+                            {% endif %}
+                            <p class="mt-1 text-sm text-gray-500">Students must register to attend</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Event Image -->
+                <div>
+                    <label for="{{ form.event_image.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Event Image (Optional)
+                    </label>
+                    {{ form.event_image }}
+                    {% if form.event_image.errors %}
+                        <div class="mt-1 text-sm text-red-600">
+                            {{ form.event_image.errors.0 }}
+                        </div>
+                    {% endif %}
+                    <p class="mt-1 text-sm text-gray-500">Upload a promotional image for your event (JPG, PNG, max 2MB)</p>
+                </div>
+
+                <!-- Authorization Process Info -->
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+                    <h3 class="text-lg font-semibold text-blue-900 mb-3">Authorization Process</h3>
+                    <div class="space-y-2 text-sm text-blue-800">
+                        <div class="flex items-center">
+                            <svg class="w-4 h-4 text-blue-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            Your event request will be submitted to the Supreme Administrator
+                        </div>
+                        <div class="flex items-center">
+                            <svg class="w-4 h-4 text-blue-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            The Supreme Admin will review scheduling, resources, and compliance
+                        </div>
+                        <div class="flex items-center">
+                            <svg class="w-4 h-4 text-blue-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            You will be notified of the authorization decision
+                        </div>
+                        <div class="flex items-center">
+                            <svg class="w-4 h-4 text-blue-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            Upon approval, your event will become active and visible to students
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="flex justify-between pt-6">
+                    <a href="{% url 'leads:club_leader_dashboard' %}" 
+                       class="inline-flex items-center px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 hover:text-gray-900 transition-colors font-medium">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        Cancel
+                    </a>
+                    <button type="submit" 
+                            id="submit-btn"
+                            class="inline-flex items-center px-8 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg hover:from-purple-700 hover:to-indigo-700 transition-all duration-300 font-semibold shadow-lg hover:shadow-xl transform hover:scale-105">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                        </svg>
+                        Submit Request
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<style>
+    /* Enhanced Form styling */
+    input[type="text"], input[type="email"], input[type="number"], input[type="datetime-local"], textarea, select, input[type="file"] {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background-color: white;
+    }
+    
+    /* Enhanced datetime input styling */
+    input[type="datetime-local"], .flatpickr-input {
+        padding-left: 3.5rem;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-weight: 500;
+        color: #374151;
+        background-color: #ffffff;
+        border: 2px solid #e5e7eb;
+        border-radius: 0.75rem;
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        height: 3rem;
+        cursor: pointer;
+    }
+    
+    input[type="datetime-local"]:focus, .flatpickr-input:focus {
+        outline: none;
+        border-color: #8b5cf6;
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1), 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        transform: translateY(-1px);
+    }
+    
+    input[type="datetime-local"]:hover, .flatpickr-input:hover {
+        border-color: #999;
+        box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.1);
+    }
+    
+
+    
+    input[type="text"]:focus, input[type="email"]:focus, input[type="number"]:focus, input[type="datetime-local"]:focus, textarea:focus, select:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+    }
+    
+    /* DateTime input styling */
+    input[type="datetime-local"] {
+        padding: 8px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 14px;
+        width: 100%;
+        background-color: white;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        cursor: pointer;
+        position: relative;
+    }
+    
+    /* Add calendar icon indicator */
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+        filter: opacity(0.6);
+        transition: filter 0.2s ease;
+    }
+    
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+        filter: opacity(1);
+    }
+    
+    /* Date and Time input styling */
+    input[type="date"], input[type="time"] {
+        padding: 8px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 14px;
+        width: 100%;
+        background-color: white;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        cursor: pointer;
+    }
+    
+    input[type="date"]:focus, input[type="time"]:focus {
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+    }
+    
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+        filter: opacity(0.6);
+        transition: filter 0.2s ease;
+    }
+    
+    input[type="date"]::-webkit-calendar-picker-indicator:hover,
+    input[type="time"]::-webkit-calendar-picker-indicator:hover {
+        filter: opacity(1);
+    }
+    
+    input[type="datetime-local"]:hover {
+        border-color: #9ca3af;
+    }
+    
+    input[type="datetime-local"]:disabled {
+        background-color: #f9fafb;
+        color: #6b7280;
+        cursor: not-allowed;
+    }
+    
+    /* Calendar card animations */
+    .calendar-card {
+        transition: all 0.3s ease;
+        transform: scale(1);
+    }
+    
+    .calendar-card:hover {
+        transform: scale(1.02);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .calendar-card.has-data {
+        animation: pulse-success 0.5s ease-out;
+    }
+    
+    @keyframes pulse-success {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+    
+    textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+    
+    input[type="file"] {
+        padding: 0.5rem;
+        background-color: #f9fafb;
+    }
+    
+    select {
+        background-color: white;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 0.5rem center;
+        background-repeat: no-repeat;
+        background-size: 1.5em 1.5em;
+        padding-right: 2.5rem;
+    }
+    
+
+</style>
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const submitBtn = document.getElementById('submit-btn');
+    
+    // ===== EVENT FORM ELEMENTS =====
+    const eventDateInput = document.getElementById('event_date');
+    const eventTimeInput = document.getElementById('event_time');
+    const eventDurationSelect = document.getElementById('event_duration');
+    const customDurationSection = document.getElementById('custom_duration_section');
+    const customHoursInput = document.getElementById('custom_hours');
+    const customMinutesInput = document.getElementById('custom_minutes');
+    const hiddenDateTimeInput = document.querySelector('input[name="date_time"]');
+    
+    // ===== CALENDAR CARD ELEMENTS =====
+    const eventCalendarCard = document.getElementById('event-calendar-card');
+    const eventCalendarMonth = document.getElementById('event-calendar-month');
+    const eventCalendarDay = document.getElementById('event-calendar-day');
+    const eventCalendarWeekday = document.getElementById('event-calendar-weekday');
+    const eventCalendarTime = document.getElementById('event-calendar-time');
+    
+    // ===== DURATION CARD ELEMENTS =====
+    const eventDurationCard = document.getElementById('event-duration-card');
+    const eventDurationDisplay = document.getElementById('event-duration-display');
+    const eventDurationText = document.getElementById('event-duration-text');
+    const eventEndTime = document.getElementById('event-end-time');
+    
+    // ===== CONSTANTS =====
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'];
+    const weekdayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    
+    // ===== UTILITY FUNCTIONS =====
+    function combineDateTime(dateInput, timeInput) {
+        if (!dateInput.value || !timeInput.value) return null;
+        return new Date(`${dateInput.value}T${timeInput.value}`);
+    }
+    
+    function formatTime12Hour(date) {
+        let hours = date.getHours();
+        let minutes = date.getMinutes();
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12;
+        hours = hours ? hours : 12;
+        minutes = minutes < 10 ? '0' + minutes : minutes;
+        return `${hours}:${minutes} ${ampm}`;
+    }
+    
+    function getEventDateTime() {
+        return combineDateTime(eventDateInput, eventTimeInput);
+    }
+    
+    function getDurationInMinutes() {
+        const durationValue = eventDurationSelect.value;
+        
+        if (durationValue === 'custom') {
+            const hours = parseInt(customHoursInput.value) || 0;
+            const minutes = parseInt(customMinutesInput.value) || 0;
+            return hours * 60 + minutes;
+        } else if (durationValue) {
+            return parseInt(durationValue);
+        }
+        
+        return null;
+    }
+    
+    function formatDuration(minutes) {
+        if (!minutes) return '';
+        
+        const hours = Math.floor(minutes / 60);
+        const mins = minutes % 60;
+        
+        let result = '';
+        if (hours > 0) {
+            result += `${hours} hour${hours > 1 ? 's' : ''}`;
+        }
+        if (mins > 0) {
+            if (result) result += ' ';
+            result += `${mins} min${mins > 1 ? 's' : ''}`;
+        }
+        
+        return result || 'Less than a minute';
+    }
+    
+    function calculateEndTime(startDateTime, durationMinutes) {
+        if (!startDateTime || !durationMinutes) return null;
+        
+        const endDateTime = new Date(startDateTime);
+        endDateTime.setMinutes(endDateTime.getMinutes() + durationMinutes);
+        return endDateTime;
+    }
+    
+    // ===== UPDATE FUNCTIONS =====
+    function updateHiddenField() {
+        const eventDateTime = getEventDateTime();
+        if (eventDateTime) {
+            const eventISOString = eventDateTime.toISOString().slice(0, 16);
+            hiddenDateTimeInput.value = eventISOString;
+        } else {
+            hiddenDateTimeInput.value = '';
+        }
+    }
+    
+    function updateEventCalendarCard() {
+        console.log('Updating event calendar card...');
+        const eventDateTime = getEventDateTime();
+        console.log('Event date value:', eventDateInput.value);
+        console.log('Event time value:', eventTimeInput.value);
+        console.log('Event DateTime object:', eventDateTime);
+        
+        if (eventDateTime) {
+            eventCalendarMonth.textContent = monthNames[eventDateTime.getMonth()];
+            eventCalendarDay.textContent = eventDateTime.getDate();
+            eventCalendarWeekday.innerHTML = `<span class="text-sm text-gray-600">${weekdayNames[eventDateTime.getDay()]}</span>`;
+            
+            const formattedTime = formatTime12Hour(eventDateTime);
+            eventCalendarTime.innerHTML = `<span class="text-xs text-gray-500">${formattedTime}</span>`;
+            
+            eventCalendarCard.classList.add('has-data');
+            setTimeout(() => eventCalendarCard.classList.remove('has-data'), 500);
+            
+            console.log('Event calendar updated successfully');
+        } else {
+            eventCalendarMonth.textContent = 'Select Event Date';
+            eventCalendarDay.textContent = '--';
+            eventCalendarWeekday.innerHTML = '<span class="text-sm text-gray-600">Choose event date</span>';
+            eventCalendarTime.innerHTML = '<span class="text-xs text-gray-500">Select date and time</span>';
+            
+            console.log('Event calendar reset to default state');
+        }
+        
+        updateHiddenField();
+        updateDurationCard();
+    }
+    
+    function updateDurationCard() {
+        console.log('Updating duration card...');
+        const eventDateTime = getEventDateTime();
+        const durationMinutes = getDurationInMinutes();
+        
+        console.log('Duration in minutes:', durationMinutes);
+        
+        if (durationMinutes && durationMinutes > 0) {
+            const formattedDuration = formatDuration(durationMinutes);
+            eventDurationDisplay.textContent = formattedDuration;
+            eventDurationText.textContent = 'Duration selected';
+            
+            if (eventDateTime) {
+                const endDateTime = calculateEndTime(eventDateTime, durationMinutes);
+                const formattedEndTime = formatTime12Hour(endDateTime);
+                eventEndTime.innerHTML = `<span class="text-xs text-gray-500">Ends at ${formattedEndTime}</span>`;
+            } else {
+                eventEndTime.innerHTML = '<span class="text-xs text-gray-500">End time will be calculated</span>';
+            }
+            
+            eventDurationCard.classList.add('has-data');
+            setTimeout(() => eventDurationCard.classList.remove('has-data'), 500);
+            
+            console.log('Duration card updated with:', formattedDuration);
+        } else {
+            eventDurationDisplay.textContent = '--';
+            eventDurationText.textContent = 'Select duration';
+            eventEndTime.innerHTML = '<span class="text-xs text-gray-500">End time will be calculated</span>';
+            
+            console.log('Duration card reset to default state');
+        }
+    }
+    
+    function toggleCustomDuration() {
+        if (eventDurationSelect.value === 'custom') {
+            customDurationSection.classList.remove('hidden');
+            console.log('Custom duration section shown');
+        } else {
+            customDurationSection.classList.add('hidden');
+            customHoursInput.value = '';
+            customMinutesInput.value = '0';
+            console.log('Custom duration section hidden');
+        }
+        updateDurationCard();
+    }
+    
+    // ===== EVENT LISTENERS =====
+    console.log('Adding event listeners...');
+    
+    // Date and time input listeners
+    eventDateInput.addEventListener('input', updateEventCalendarCard);
+    eventDateInput.addEventListener('change', updateEventCalendarCard);
+    eventTimeInput.addEventListener('input', updateEventCalendarCard);
+    eventTimeInput.addEventListener('change', updateEventCalendarCard);
+    eventTimeInput.addEventListener('blur', updateEventCalendarCard);
+    
+    // Duration selection listeners
+    eventDurationSelect.addEventListener('change', function() {
+        toggleCustomDuration();
+        updateDurationCard();
+    });
+    
+    // Custom duration listeners
+    customHoursInput.addEventListener('input', updateDurationCard);
+    customHoursInput.addEventListener('change', updateDurationCard);
+    customMinutesInput.addEventListener('change', updateDurationCard);
+    
+    console.log('All event listeners added successfully');
+    
+    // ===== DATE CONSTRAINTS =====
+    const now = new Date();
+    const today = now.toISOString().slice(0, 10);
+    eventDateInput.setAttribute('min', today);
+    
+    // ===== FORM VALIDATION =====
+    form.addEventListener('submit', function(e) {
+        const eventDateTime = getEventDateTime();
+        const durationMinutes = getDurationInMinutes();
+        const now = new Date();
+        
+        // Validate date and time are required
+        if (!eventDateInput.value) {
+            e.preventDefault();
+            alert('Please select an event date.');
+            eventDateInput.focus();
+            return;
+        }
+        
+        if (!eventTimeInput.value) {
+            e.preventDefault();
+            alert('Please select an event time.');
+            eventTimeInput.focus();
+            return;
+        }
+        
+        // Validate duration is selected
+        if (!durationMinutes || durationMinutes <= 0) {
+            e.preventDefault();
+            alert('Please select an event duration.');
+            eventDurationSelect.focus();
+            return;
+        }
+        
+        // Validate custom duration if selected
+        if (eventDurationSelect.value === 'custom') {
+            const hours = parseInt(customHoursInput.value) || 0;
+            const minutes = parseInt(customMinutesInput.value) || 0;
+            
+            if (hours === 0 && minutes === 0) {
+                e.preventDefault();
+                alert('Please enter a valid custom duration.');
+                customHoursInput.focus();
+                return;
+            }
+        }
+        
+        // Validate datetime is in the future
+        if (eventDateTime <= now) {
+            e.preventDefault();
+            alert('Event date and time must be in the future.');
+            eventDateInput.focus();
+            return;
+        }
+        
+        // Disable submit button to prevent double submission
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<svg class="w-4 h-4 mr-2 animate-spin inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>Submitting Request...';
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        
+        setTimeout(function() {
+            if (submitBtn.disabled) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>Submit Request';
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }, 5000);
+    });
+    
+    // ===== INITIALIZATION =====
+    updateEventCalendarCard();
+    updateDurationCard();
+    
+    console.log('Event Creation Form: Calendar and duration cards initialized successfully');
+    console.log('SINGLE EVENT WITH DURATION VERSION: Clean implementation');
+  });
+  </script>
+{% endblock content %} 

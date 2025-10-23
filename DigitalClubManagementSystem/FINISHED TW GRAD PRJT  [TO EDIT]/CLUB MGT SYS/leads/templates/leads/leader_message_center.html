@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Message Center - EMU Club Management{% endblock title %}
+
+{% block content %}
+<section class="min-h-screen bg-gradient-to-br from-green-50 via-teal-50 to-blue-50 pt-20 pb-12">
+    <div class="container mx-auto px-6">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Message Center</h1>
+            <p class="text-gray-600">All conversations with your club members</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-lg p-6 shadow-sm border border-gray-200">
+                <div class="flex items-center">
+                    <div class="p-3 bg-blue-100 rounded-lg">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 515.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Total Conversations</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ total_conversations }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg p-6 shadow-sm border border-gray-200">
+                <div class="flex items-center">
+                    <div class="p-3 bg-green-100 rounded-lg">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Messages Sent</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ total_messages_sent }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg p-6 shadow-sm border border-gray-200">
+                <div class="flex items-center">
+                    <div class="p-3 bg-purple-100 rounded-lg">
+                        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 009.586 13H7"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Messages Received</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ total_messages_received }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg p-6 shadow-sm border border-gray-200">
+                <div class="flex items-center">
+                    <div class="p-3 bg-red-100 rounded-lg">
+                        <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5v-5zM4.828 4.828A4 4 0 015.5 4H9v1h3v3h1a4 4 0 01.172.672M15 9h3v3h1a4 4 0 010 8H9a4 4 0 01-4-4V9z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Unread Messages</p>
+                        <p class="text-2xl font-bold text-red-600">{{ unread_messages }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conversations -->
+        <div class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+            {% if conversations %}
+                <div class="p-6 border-b border-gray-200">
+                    <h2 class="text-xl font-semibold text-gray-900">Recent Conversations</h2>
+                    <p class="text-gray-600 mt-1">Latest messages with your club members</p>
+                </div>
+
+                <div class="divide-y divide-gray-200">
+                    {% for conv in conversations %}
+                    <div class="p-6 hover:bg-gray-50 transition-colors">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <!-- Member Avatar -->
+                                <div class="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center mr-4">
+                                    <span class="text-indigo-600 font-bold text-lg">
+                                        {{ conv.member.user.first_name|first|default:conv.member.user.username|first }}{{ conv.member.user.last_name|first }}
+                                    </span>
+                                </div>
+                                
+                                <div class="flex-1">
+                                    <div class="flex items-center space-x-2">
+                                        <h4 class="font-semibold text-gray-900">
+                                            {{ conv.member.user.get_full_name|default:conv.member.user.username }}
+                                        </h4>
+                                        <span class="text-sm text-gray-500">in {{ conv.club.name }}</span>
+                                        {% if conv.unread_from_member > 0 %}
+                                            <span class="px-2 py-1 bg-red-500 text-white rounded-full text-xs font-medium">
+                                                {{ conv.unread_from_member }} new
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <!-- Last Message Preview -->
+                                    <div class="mt-1">
+                                        <p class="text-sm text-gray-600 truncate">
+                                            <strong>{{ conv.last_message.sender.first_name|default:conv.last_message.sender.username }}:</strong>
+                                            {{ conv.last_message.message|truncatechars:80 }}
+                                        </p>
+                                        <div class="flex items-center mt-1 text-xs text-gray-500">
+                                            <span>{{ conv.last_activity|timesince }} ago</span>
+                                            <span class="mx-2">•</span>
+                                            <span>{{ conv.total_messages }} message{{ conv.total_messages|pluralize }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Actions -->
+                            <div class="flex items-center space-x-2">
+                                <a href="{% url 'leads:conversation_history' member_id=conv.member.id %}" 
+                                   class="inline-flex items-center px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm">
+                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path>
+                                    </svg>
+                                    View Chat
+                                </a>
+                                
+                                <a href="{% url 'leads:club_member_message' pk=conv.member.id %}" 
+                                   class="inline-flex items-center px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm">
+                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                    </svg>
+                                    Reply
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <!-- No Conversations State -->
+                <div class="p-12 text-center">
+                    <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                    </svg>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">No Conversations Yet</h3>
+                    <p class="text-gray-600 mb-6">You haven't started any conversations with your members yet.</p>
+                    <div class="space-y-2 text-sm text-gray-500 mb-6">
+                        <p>• Start conversations by visiting your club member pages</p>
+                        <p>• Send messages to engage with your community</p>
+                        <p>• All conversations will appear here for easy access</p>
+                    </div>
+                    <a href="{% url 'leads:club_leader_dashboard' %}" 
+                       class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                        Go to Dashboard
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock content %} 

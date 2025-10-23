@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="max-w-lg mx-auto">
+    <div class="py-5 border-b border-gray-200">
+        <a class="hover:text-blue-500" href="{% url 'leads:lead_list' %}">Go back to clubs</a>
+    </div>
+    <h1 class="text-4xl text-gray-800 py-5">Are you sure you want to delete "{{ object.name }}"?</h1>
+    <form method="post" class="mt-5">
+        {% csrf_token %}
+        <button type='submit' class="w-full text-white bg-red-600 hover:bg-red-700 px-3 py-2 rounded-md">
+            Yes, Delete Club
+        </button>
+    </form>
+    <div class="mt-3">
+        <a href="{% url 'leads:lead_detail' object.pk %}" class="w-full block text-center text-gray-600 hover:text-gray-800 px-3 py-2 border border-gray-300 rounded-md">
+            Cancel
+        </a>
+    </div>
+</div>
+
+{% endblock content %}
+  
